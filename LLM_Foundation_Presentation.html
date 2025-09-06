@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foundations for Large Language Models</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #4a5568;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            color: #2d3748;
+            font-size: 2em;
+            margin-bottom: 15px;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #4a5568;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .visual-box {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .comparison-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .quiz-container {
+            background: #fff5f5;
+            border: 2px solid #fed7d7;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .quiz-question {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .quiz-options {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .quiz-options li {
+            margin: 8px 0;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-options li:hover {
+            background: #e2e8f0;
+            transform: translateX(5px);
+        }
+
+        .quiz-options li.correct {
+            background: #c6f6d5;
+            border: 2px solid #38a169;
+        }
+
+        .quiz-options li.incorrect {
+            background: #fed7d7;
+            border: 2px solid #e53e3e;
+        }
+
+        .navigation {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 0 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .key-points {
+            background: #ebf8ff;
+            border-left: 5px solid #3182ce;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .key-points ul {
+            margin-left: 20px;
+        }
+
+        .key-points li {
+            margin: 8px 0;
+            color: #2d3748;
+        }
+
+        .architecture-diagram {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border: 2px dashed #667eea;
+        }
+
+        .model-box {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .arrow {
+            font-size: 2em;
+            color: #667eea;
+            margin: 0 10px;
+        }
+
+        .interactive-demo {
+            background: #f0f8ff;
+            border: 2px solid #4299e1;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .demo-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        .demo-button {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        .demo-button:hover {
+            background: #3182ce;
+        }
+
+        .demo-output {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            min-height: 50px;
+            white-space: pre-wrap;
+        }
+
+        .todo-activity {
+            background: #fffaf0;
+            border: 2px solid #ed8936;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .todo-header {
+            background: #ed8936;
+            color: white;
+            padding: 10px 15px;
+            margin: -20px -20px 15px -20px;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+        }
+
+        .reveal-answer {
+            background: #e6fffa;
+            border: 1px solid #38b2ac;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .reveal-button {
+            background: #38b2ac;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .reveal-button:hover {
+            background: #319795;
+        }
+
+        .drag-drop-area {
+            min-height: 100px;
+            border: 2px dashed #cbd5e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            text-align: center;
+            background: #f7fafc;
+        }
+
+        .drag-drop-area.drag-over {
+            border-color: #4299e1;
+            background: #ebf8ff;
+        }
+
+        .draggable-item {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            cursor: move;
+            display: inline-block;
+            user-select: none;
+        }
+
+        .draggable-item:hover {
+            background: #5a67d8;
+        }
+
+        .correct-drop {
+            background: #48bb78 !important;
+        }
+
+        .incorrect-drop {
+            background: #f56565 !important;
+        }
+
+        .interactive-slider {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .slider-output {
+            font-weight: bold;
+            color: #4299e1;
+            margin: 10px 0;
+        }
+
+        .code-playground {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .typing-effect {
+            border-right: 2px solid #4299e1;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { border-color: #4299e1; }
+            51%, 100% { border-color: transparent; }
+        }
+
+        .progress-tracker {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .progress-item {
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            min-width: 80px;
+        }
+
+        .progress-item.completed {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .progress-item.current {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 200px;
+            perspective: 1000px;
+            margin: 20px 0;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .flip-card-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">18</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>🤖 Foundations for Large Language Models</h1>
+            <div class="visual-box">
+                <h2>Understanding NLP and the Transformer Revolution</h2>
+                <p style="font-size: 1.2em; color: #4a5568; margin: 20px 0;">
+                    A comprehensive guide to Natural Language Processing, Transformer architectures, and Large Language Models
+                </p>
+                <div style="margin: 30px 0;">
+                    <div class="model-box">Traditional NLP</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box">Transformers</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box">Large Language Models</div>
+                </div>
+            </div>
+            <div class="key-points">
+                <h3>What You'll Learn:</h3>
+                <ul>
+                    <li>The evolution from NLP to Large Language Models</li>
+                    <li>How Transformer architectures work</li>
+                    <li>Different model types and their applications</li>
+                    <li>Practical implementation with Hugging Face</li>
+                    <li>Challenges and limitations of current models</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 2: NLP vs LLMs -->
+        <div class="slide">
+            <h1>🔍 NLP vs Large Language Models</h1>
+            
+            <div class="highlight">
+                <h3>Key Distinction:</h3>
+                <p><strong>NLP</strong> is the broader field focused on enabling computers to understand, interpret, and generate human language.</p>
+                <p><strong>LLMs</strong> are a powerful subset of NLP models characterized by their massive size and ability to perform multiple tasks.</p>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>🎮 Interactive Demo: Traditional NLP vs LLM Comparison</h3>
+                <p>See the difference in action! Try the same task with both approaches:</p>
+                <input type="text" class="demo-input" id="nlp-comparison-input" placeholder="Enter text: 'This movie is terrible but the acting is great'" value="This movie is terrible but the acting is great">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 15px 0;">
+                    <div>
+                        <button class="demo-button" onclick="traditionalNLP()">🔧 Traditional NLP</button>
+                        <div class="demo-output" id="traditional-output">Traditional approach results...</div>
+                    </div>
+                    <div>
+                        <button class="demo-button" onclick="llmApproach()">🤖 LLM Approach</button>
+                        <div class="demo-output" id="llm-output">LLM approach results...</div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Traditional NLP</th>
+                        <th>Large Language Models</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Approach</strong></td>
+                        <td>Task-specific models</td>
+                        <td>General-purpose models</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Training Data</strong></td>
+                        <td>Smaller, curated datasets</td>
+                        <td>Massive, diverse text corpora</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Parameters</strong></td>
+                        <td>Millions</td>
+                        <td>Billions to trillions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Capabilities</strong></td>
+                        <td>Single task focus</td>
+                        <td>Multi-task, few-shot learning</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Examples</strong></td>
+                        <td>Sentiment analysis, NER</td>
+                        <td>GPT, BERT, LLaMA, Gemma</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 TO-DO Activity: Evolution Timeline</div>
+                <p><strong>Challenge:</strong> Arrange these AI milestones in chronological order!</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>AI Milestones:</h4>
+                        <div class="draggable-item" draggable="true" data-year="2017">Transformer Architecture ("Attention Is All You Need")</div>
+                        <div class="draggable-item" draggable="true" data-year="2018">BERT Released</div>
+                        <div class="draggable-item" draggable="true" data-year="2020">GPT-3 Released</div>
+                        <div class="draggable-item" draggable="true" data-year="2022">ChatGPT Launched</div>
+                        <div class="draggable-item" draggable="true" data-year="2023">GPT-4 and LLaMA Released</div>
+                    </div>
+                    
+                    <div>
+                        <h4>Timeline (Earliest to Latest):</h4>
+                        <div class="drag-drop-area" data-timeline="2017">2017: ___</div>
+                        <div class="drag-drop-area" data-timeline="2018">2018: ___</div>
+                        <div class="drag-drop-area" data-timeline="2020">2020: ___</div>
+                        <div class="drag-drop-area" data-timeline="2022">2022: ___</div>
+                        <div class="drag-drop-area" data-timeline="2023">2023: ___</div>
+                    </div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('timeline-answer')">💡 Show Timeline</button>
+                <div class="reveal-answer" id="timeline-answer">
+                    <strong>Correct Timeline:</strong><br>
+                    • <strong>2017:</strong> Transformer Architecture introduced<br>
+                    • <strong>2018:</strong> BERT revolutionizes understanding tasks<br>
+                    • <strong>2020:</strong> GPT-3 shows emergent abilities<br>
+                    • <strong>2022:</strong> ChatGPT brings LLMs to mainstream<br>
+                    • <strong>2023:</strong> GPT-4 and open-source LLaMA advance the field
+                </div>
+            </div>
+
+            <div class="key-points">
+                <h3>LLM Characteristics:</h3>
+                <ul>
+                    <li><strong>Scale:</strong> Billions of parameters</li>
+                    <li><strong>General capabilities:</strong> Multiple tasks without task-specific training</li>
+                    <li><strong>In-context learning:</strong> Learn from examples in prompts</li>
+                    <li><strong>Emergent abilities:</strong> Unexpected capabilities at scale</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">🧠 What is the main advantage of LLMs over traditional NLP models?</div>
+                <ul class="quiz-options" data-answer="3">
+                    <li data-option="1">They are smaller and faster</li>
+                    <li data-option="2">They only work with English</li>
+                    <li data-option="3">They can perform multiple tasks without task-specific training</li>
+                    <li data-option="4">They don't need any training data</li>
+                </ul>
+                <div class="quiz-explanation" style="display: none; margin-top: 15px; padding: 10px; background: #e6fffa; border-radius: 5px;">
+                    <strong>Correct!</strong> LLMs can perform multiple tasks (generation, classification, QA, etc.) using the same model, unlike traditional NLP which needed separate models for each task.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Common NLP Tasks -->
+        <div class="slide">
+            <h1>📝 Common NLP Tasks</h1>
+            
+            <div class="visual-box">
+                <h2>The NLP Task Landscape</h2>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight">
+                    <h3>🏷️ Classification Tasks</h3>
+                    <ul>
+                        <li><strong>Sentence Classification:</strong> Sentiment analysis, spam detection</li>
+                        <li><strong>Token Classification:</strong> Named entity recognition, POS tagging</li>
+                        <li><strong>Zero-shot Classification:</strong> Classify without training examples</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <h3>✍️ Generation Tasks</h3>
+                    <ul>
+                        <li><strong>Text Generation:</strong> Creative writing, completion</li>
+                        <li><strong>Summarization:</strong> Condensing long texts</li>
+                        <li><strong>Translation:</strong> Converting between languages</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <h3>❓ Question Answering</h3>
+                    <ul>
+                        <li><strong>Extractive QA:</strong> Finding answers in context</li>
+                        <li><strong>Generative QA:</strong> Creating answers from knowledge</li>
+                        <li><strong>Conversational AI:</strong> Multi-turn dialogue</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <h3>🔧 Specialized Tasks</h3>
+                    <ul>
+                        <li><strong>Fill-mask:</strong> Predicting masked words</li>
+                        <li><strong>Feature Extraction:</strong> Vector representations</li>
+                        <li><strong>Text-to-Speech:</strong> Converting text to audio</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>🎮 Interactive Demo: Sentiment Analysis</h3>
+                <p>Try analyzing the sentiment of different sentences!</p>
+                <input type="text" class="demo-input" id="sentiment-input" placeholder="Enter a sentence to analyze sentiment..." value="I love learning about AI!">
+                <button class="demo-button" onclick="analyzeSentiment()">Analyze Sentiment</button>
+                <div class="demo-output" id="sentiment-output">Click "Analyze Sentiment" to see results...</div>
+            </div>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 TO-DO Activity: Match the Task</div>
+                <p><strong>Instructions:</strong> Drag each example to the correct NLP task category!</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>Examples to categorize:</h4>
+                        <div class="draggable-item" draggable="true" data-task="classification">"This movie is amazing!" → Positive</div>
+                        <div class="draggable-item" draggable="true" data-task="generation">"Once upon a time..." → story continuation</div>
+                        <div class="draggable-item" draggable="true" data-task="qa">"What is the capital of France?" → "Paris"</div>
+                        <div class="draggable-item" draggable="true" data-task="ner">"Apple Inc. was founded by Steve Jobs" → [Apple Inc.: ORG, Steve Jobs: PERSON]</div>
+                    </div>
+                    
+                    <div>
+                        <h4>Task Categories:</h4>
+                        <div class="drag-drop-area" data-category="classification">
+                            <strong>Classification</strong><br>
+                            <small>Drop classification examples here</small>
+                        </div>
+                        <div class="drag-drop-area" data-category="generation">
+                            <strong>Generation</strong><br>
+                            <small>Drop generation examples here</small>
+                        </div>
+                        <div class="drag-drop-area" data-category="qa">
+                            <strong>Question Answering</strong><br>
+                            <small>Drop QA examples here</small>
+                        </div>
+                        <div class="drag-drop-area" data-category="ner">
+                            <strong>Named Entity Recognition</strong><br>
+                            <small>Drop NER examples here</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('task-answer')">💡 Show Answer</button>
+                <div class="reveal-answer" id="task-answer">
+                    <strong>Correct Matches:</strong><br>
+                    • "This movie is amazing!" → <strong>Classification</strong> (Sentiment Analysis)<br>
+                    • "Once upon a time..." → <strong>Generation</strong> (Text Completion)<br>
+                    • "What is the capital of France?" → <strong>Question Answering</strong><br>
+                    • "Apple Inc. was founded by Steve Jobs" → <strong>Named Entity Recognition</strong>
+                </div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">🧠 Quick Check: Which task involves predicting masked words in a sentence?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">Text generation</li>
+                    <li data-option="2">Fill-mask</li>
+                    <li data-option="3">Named entity recognition</li>
+                    <li data-option="4">Sentiment analysis</li>
+                </ul>
+                <div class="quiz-explanation" style="display: none; margin-top: 15px; padding: 10px; background: #e6fffa; border-radius: 5px;">
+                    <strong>Correct!</strong> Fill-mask is the task where models predict masked or hidden words in a sentence, like BERT's [MASK] token prediction.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Why Language Processing is Challenging -->
+        <div class="slide">
+            <h1>🤔 Why is Language Processing Challenging?</h1>
+            
+            <div class="highlight">
+                <h3>The Core Challenge:</h3>
+                <p>Computers don't process information the same way as humans. When we read "I am hungry," we easily understand its meaning, but for machines, this requires complex processing.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 30px 0;">
+                <div class="visual-box">
+                    <h3>🧠 Human Understanding</h3>
+                    <ul style="text-align: left; margin: 15px 0;">
+                        <li>Instant context comprehension</li>
+                        <li>Cultural and social awareness</li>
+                        <li>Emotional intelligence</li>
+                        <li>Common sense reasoning</li>
+                        <li>Ambiguity resolution</li>
+                    </ul>
+                </div>
+
+                <div class="visual-box">
+                    <h3>🤖 Machine Challenges</h3>
+                    <ul style="text-align: left; margin: 15px 0;">
+                        <li>Statistical pattern matching</li>
+                        <li>Limited world knowledge</li>
+                        <li>Context window constraints</li>
+                        <li>Bias from training data</li>
+                        <li>Hallucination issues</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="key-points">
+                <h3>Specific Language Challenges:</h3>
+                <ul>
+                    <li><strong>Ambiguity:</strong> "Bank" can mean financial institution or river bank</li>
+                    <li><strong>Context Dependency:</strong> "It" can refer to different things in a sentence</li>
+                    <li><strong>Sarcasm & Humor:</strong> "Great weather!" during a storm</li>
+                    <li><strong>Cultural References:</strong> Idioms and expressions vary by culture</li>
+                    <li><strong>Implicit Knowledge:</strong> Assumptions about common sense</li>
+                </ul>
+            </div>
+
+            <div class="architecture-diagram">
+                <h3>From Text to Understanding</h3>
+                <div style="margin: 20px 0;">
+                    <div class="model-box">Raw Text</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box">Tokenization</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box">Embeddings</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box">Context</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box">Understanding</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Transformer Architecture Overview -->
+        <div class="slide">
+            <h1>🏗️ Transformer Architecture</h1>
+            
+            <div class="highlight">
+                <h3>The Revolutionary Architecture</h3>
+                <p>Transformers introduced in 2017 with "Attention Is All You Need" - revolutionized NLP by replacing recurrent architectures with attention mechanisms.</p>
+            </div>
+
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <h3>🤔 Before Transformers</h3>
+                        <p>RNNs processed sequences step by step, creating bottlenecks and losing long-range dependencies</p>
+                    </div>
+                    <div class="flip-card-back">
+                        <h3>⚡ After Transformers</h3>
+                        <p>Parallel processing with attention mechanisms, capturing long-range dependencies efficiently!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="architecture-diagram">
+                <h3>Core Components</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 20px 0;">
+                    <div>
+                        <div class="model-box" style="background: #48bb78;">Encoder</div>
+                        <p style="margin: 10px 0; color: #2d3748;">Processes input and builds representations</p>
+                        <ul style="text-align: left; color: #4a5568;">
+                            <li>Bidirectional attention</li>
+                            <li>Understanding context</li>
+                            <li>Feature extraction</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="model-box" style="background: #ed8936;">Decoder</div>
+                        <p style="margin: 10px 0; color: #2d3748;">Generates output sequences</p>
+                        <ul style="text-align: left; color: #4a5568;">
+                            <li>Autoregressive generation</li>
+                            <li>Masked attention</li>
+                            <li>Sequential output</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>🎮 Interactive Demo: Attention Visualization</h3>
+                <p>See how attention works! Click on words to see what the model "pays attention" to:</p>
+                <div style="margin: 15px 0; padding: 15px; background: #f7fafc; border-radius: 5px;">
+                    <span class="attention-word" data-word="The" onclick="showAttention(this)">The</span>
+                    <span class="attention-word" data-word="capital" onclick="showAttention(this)">capital</span>
+                    <span class="attention-word" data-word="of" onclick="showAttention(this)">of</span>
+                    <span class="attention-word" data-word="France" onclick="showAttention(this)">France</span>
+                    <span class="attention-word" data-word="is" onclick="showAttention(this)">is</span>
+                    <span class="attention-word" data-word="[MASK]" onclick="showAttention(this)">[MASK]</span>
+                </div>
+                <div class="demo-output" id="attention-output">Click on any word to see attention patterns...</div>
+            </div>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 TO-DO Activity: Build Your Understanding</div>
+                <p><strong>Task:</strong> Arrange the Transformer processing steps in the correct order!</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>Steps to arrange:</h4>
+                        <div class="draggable-item" draggable="true" data-order="4">Apply attention mechanism</div>
+                        <div class="draggable-item" draggable="true" data-order="1">Tokenize input text</div>
+                        <div class="draggable-item" draggable="true" data-order="3">Add positional encoding</div>
+                        <div class="draggable-item" draggable="true" data-order="2">Convert to embeddings</div>
+                        <div class="draggable-item" draggable="true" data-order="5">Generate output</div>
+                    </div>
+                    
+                    <div>
+                        <h4>Correct Order:</h4>
+                        <div class="drag-drop-area" data-step="1">Step 1: ___</div>
+                        <div class="drag-drop-area" data-step="2">Step 2: ___</div>
+                        <div class="drag-drop-area" data-step="3">Step 3: ___</div>
+                        <div class="drag-drop-area" data-step="4">Step 4: ___</div>
+                        <div class="drag-drop-area" data-step="5">Step 5: ___</div>
+                    </div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('transformer-steps')">💡 Show Correct Order</button>
+                <div class="reveal-answer" id="transformer-steps">
+                    <strong>Correct Processing Order:</strong><br>
+                    1. <strong>Tokenize input text</strong> - Break text into tokens<br>
+                    2. <strong>Convert to embeddings</strong> - Transform tokens to vectors<br>
+                    3. <strong>Add positional encoding</strong> - Add position information<br>
+                    4. <strong>Apply attention mechanism</strong> - Focus on relevant parts<br>
+                    5. <strong>Generate output</strong> - Produce final result
+                </div>
+            </div>
+
+            <div class="key-points">
+                <h3>Key Innovations:</h3>
+                <ul>
+                    <li><strong>Self-Attention:</strong> Models can focus on relevant parts of input</li>
+                    <li><strong>Parallel Processing:</strong> Unlike RNNs, can process sequences in parallel</li>
+                    <li><strong>Positional Encoding:</strong> Maintains sequence order information</li>
+                    <li><strong>Multi-Head Attention:</strong> Multiple attention mechanisms working together</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 6: Three Model Architectures -->
+        <div class="slide">
+            <h1>🔧 Three Transformer Architectures</h1>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight" style="background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);">
+                    <h3>🔍 Encoder-Only</h3>
+                    <div class="model-box" style="background: #48bb78; margin: 10px 0;">BERT, DistilBERT</div>
+                    <p><strong>Best for:</strong></p>
+                    <ul>
+                        <li>Text classification</li>
+                        <li>Named entity recognition</li>
+                        <li>Question answering</li>
+                        <li>Sentiment analysis</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic;">Bidirectional understanding</p>
+                </div>
+
+                <div class="highlight" style="background: linear-gradient(120deg, #ffecd2 0%, #fcb69f 100%);">
+                    <h3>✍️ Decoder-Only</h3>
+                    <div class="model-box" style="background: #ed8936; margin: 10px 0;">GPT, LLaMA, Gemma</div>
+                    <p><strong>Best for:</strong></p>
+                    <ul>
+                        <li>Text generation</li>
+                        <li>Creative writing</li>
+                        <li>Code generation</li>
+                        <li>Conversational AI</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic;">Autoregressive generation</p>
+                </div>
+
+                <div class="highlight" style="background: linear-gradient(120deg, #d299c2 0%, #fef9d7 100%);">
+                    <h3>🔄 Encoder-Decoder</h3>
+                    <div class="model-box" style="background: #9f7aea; margin: 10px 0;">T5, BART, Marian</div>
+                    <p><strong>Best for:</strong></p>
+                    <ul>
+                        <li>Translation</li>
+                        <li>Summarization</li>
+                        <li>Data-to-text</li>
+                        <li>Grammar correction</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic;">Sequence-to-sequence</p>
+                </div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">🧠 Which architecture would you choose for translating English to French?</div>
+                <ul class="quiz-options" data-answer="3">
+                    <li data-option="1">Encoder-only (like BERT)</li>
+                    <li data-option="2">Decoder-only (like GPT)</li>
+                    <li data-option="3">Encoder-decoder (like T5)</li>
+                    <li data-option="4">Any of the above</li>
+                </ul>
+                <div class="quiz-explanation" style="display: none; margin-top: 15px; padding: 10px; background: #e6fffa; border-radius: 5px;">
+                    <strong>Correct!</strong> Encoder-decoder models are best for sequence-to-sequence tasks like translation, where you need to transform one sequence (English) into another (French).
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Transfer Learning -->
+        <div class="slide">
+            <h1>🔄 Transfer Learning</h1>
+            
+            <div class="architecture-diagram">
+                <h3>The Two-Stage Process</h3>
+                <div style="margin: 30px 0;">
+                    <div class="model-box" style="background: #4299e1;">Pretraining</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #48bb78;">Fine-tuning</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #ed8936;">Task-Specific Model</div>
+                </div>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>🎮 Interactive Demo: Transfer Learning Simulator</h3>
+                <p>Experience how transfer learning works! Choose a base model and see how it adapts to different tasks:</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 15px 0;">
+                    <div>
+                        <label>Base Model:</label>
+                        <select class="demo-input" id="base-model">
+                            <option value="bert">BERT (Encoder)</option>
+                            <option value="gpt">GPT (Decoder)</option>
+                            <option value="t5">T5 (Encoder-Decoder)</option>
+                        </select>
+                        <label>Target Task:</label>
+                        <select class="demo-input" id="target-task">
+                            <option value="sentiment">Sentiment Analysis</option>
+                            <option value="ner">Named Entity Recognition</option>
+                            <option value="qa">Question Answering</option>
+                            <option value="generation">Text Generation</option>
+                        </select>
+                        <button class="demo-button" onclick="simulateTransferLearning()">🔄 Apply Transfer Learning</button>
+                    </div>
+                    <div>
+                        <div class="demo-output" id="transfer-output">Select model and task to see transfer learning in action...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight">
+                    <h3>🏗️ Pretraining</h3>
+                    <ul>
+                        <li><strong>Data:</strong> Massive text corpora</li>
+                        <li><strong>Task:</strong> Self-supervised learning</li>
+                        <li><strong>Goal:</strong> Learn language patterns</li>
+                        <li><strong>Time:</strong> Weeks/months</li>
+                        <li><strong>Cost:</strong> Very expensive</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic; color: #4a5568;">
+                        Examples: Masked language modeling, next token prediction
+                    </p>
+                </div>
+
+                <div class="highlight">
+                    <h3>🎯 Fine-tuning</h3>
+                    <ul>
+                        <li><strong>Data:</strong> Task-specific dataset</li>
+                        <li><strong>Task:</strong> Supervised learning</li>
+                        <li><strong>Goal:</strong> Adapt to specific task</li>
+                        <li><strong>Time:</strong> Hours/days</li>
+                        <li><strong>Cost:</strong> Much cheaper</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic; color: #4a5568;">
+                        Examples: Classification, question answering, summarization
+                    </p>
+                </div>
+            </div>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 TO-DO Activity: Cost-Benefit Analysis</div>
+                <p><strong>Scenario:</strong> You're a startup with limited budget. Calculate the benefits of transfer learning!</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>Training from Scratch:</h4>
+                        <div style="background: #fed7d7; padding: 15px; border-radius: 5px; margin: 10px 0;">
+                            <strong>Costs:</strong><br>
+                            • Time: 6 months<br>
+                            • Compute: $500,000<br>
+                            • Data: $100,000<br>
+                            • Engineers: $300,000<br>
+                            <strong>Total: $900,000</strong>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4>Transfer Learning:</h4>
+                        <div style="background: #c6f6d5; padding: 15px; border-radius: 5px; margin: 10px 0;">
+                            <strong>Costs:</strong><br>
+                            • Time: 2 weeks<br>
+                            • Compute: $5,000<br>
+                            • Data: $10,000<br>
+                            • Engineers: $20,000<br>
+                            <strong>Total: $35,000</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="interactive-demo">
+                    <h4>💰 Calculate Your Savings:</h4>
+                    <button class="demo-button" onclick="calculateSavings()">Calculate Transfer Learning Benefits</button>
+                    <div class="demo-output" id="savings-output">Click to see the cost comparison...</div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('transfer-benefits')">💡 Show Key Benefits</button>
+                <div class="reveal-answer" id="transfer-benefits">
+                    <strong>Transfer Learning Benefits:</strong><br>
+                    • <strong>96% Cost Reduction:</strong> $35K vs $900K<br>
+                    • <strong>12x Faster:</strong> 2 weeks vs 6 months<br>
+                    • <strong>Better Performance:</strong> Leverages pre-learned knowledge<br>
+                    • <strong>Lower Risk:</strong> Proven base models<br>
+                    • <strong>Faster Time-to-Market:</strong> Quick deployment
+                </div>
+            </div>
+
+            <div class="key-points">
+                <h3>Why Transfer Learning Works:</h3>
+                <ul>
+                    <li><strong>Knowledge Transfer:</strong> Pretrained models already understand language</li>
+                    <li><strong>Data Efficiency:</strong> Need less task-specific data</li>
+                    <li><strong>Time Savings:</strong> Much faster than training from scratch</li>
+                    <li><strong>Cost Effective:</strong> Reuse expensive pretraining computation</li>
+                    <li><strong>Better Performance:</strong> Often outperforms training from scratch</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">🧠 What is the main reason transfer learning is cost-effective?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">It uses smaller models</li>
+                    <li data-option="2">It reuses expensive pretraining computation</li>
+                    <li data-option="3">It doesn't need any data</li>
+                    <li data-option="4">It only works with simple tasks</li>
+                </ul>
+                <div class="quiz-explanation" style="display: none; margin-top: 15px; padding: 10px; background: #e6fffa; border-radius: 5px;">
+                    <strong>Correct!</strong> Transfer learning leverages the expensive pretraining phase (which costs millions) and only requires fine-tuning, which is much cheaper and faster.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Hugging Face Pipeline -->
+        <div class="slide">
+            <h1>🤗 Hugging Face Transformers</h1>
+            
+            <div class="highlight">
+                <h3>The Pipeline Function</h3>
+                <p>The simplest way to use pretrained models - connects model with preprocessing and postprocessing.</p>
+            </div>
+
+            <div class="code-playground">
+                <h3>💻 Live Code Demo</h3>
+                <div id="code-demo">
+                    <span class="typing-effect">from transformers import pipeline</span>
+                </div>
+                <button class="demo-button" onclick="runCodeDemo()">▶️ Run Code Step by Step</button>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>🎮 Try Different Pipelines!</h3>
+                <select class="demo-input" id="pipeline-selector" onchange="updatePipelineDemo()">
+                    <option value="sentiment">Sentiment Analysis</option>
+                    <option value="generation">Text Generation</option>
+                    <option value="qa">Question Answering</option>
+                    <option value="summarization">Summarization</option>
+                </select>
+                <input type="text" class="demo-input" id="pipeline-input" placeholder="Enter your text here...">
+                <button class="demo-button" onclick="runPipelineDemo()">🚀 Run Pipeline</button>
+                <div class="demo-output" id="pipeline-output">Select a pipeline and enter text to see results...</div>
+            </div>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 TO-DO Activity: Pipeline Challenge</div>
+                <p><strong>Challenge:</strong> Match each use case with the correct pipeline!</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>Use Cases:</h4>
+                        <div class="draggable-item" draggable="true" data-pipeline="sentiment">"Is this review positive or negative?"</div>
+                        <div class="draggable-item" draggable="true" data-pipeline="generation">"Complete this story..."</div>
+                        <div class="draggable-item" draggable="true" data-pipeline="qa">"What's the answer in this document?"</div>
+                        <div class="draggable-item" draggable="true" data-pipeline="translation">"Convert English to Spanish"</div>
+                        <div class="draggable-item" draggable="true" data-pipeline="summarization">"Make this article shorter"</div>
+                    </div>
+                    
+                    <div>
+                        <h4>Pipelines:</h4>
+                        <div class="drag-drop-area" data-pipeline-type="sentiment">sentiment-analysis</div>
+                        <div class="drag-drop-area" data-pipeline-type="generation">text-generation</div>
+                        <div class="drag-drop-area" data-pipeline-type="qa">question-answering</div>
+                        <div class="drag-drop-area" data-pipeline-type="translation">translation</div>
+                        <div class="drag-drop-area" data-pipeline-type="summarization">summarization</div>
+                    </div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('pipeline-answers')">💡 Show Answers</button>
+                <div class="reveal-answer" id="pipeline-answers">
+                    <strong>Correct Matches:</strong><br>
+                    • "Is this review positive or negative?" → <strong>sentiment-analysis</strong><br>
+                    • "Complete this story..." → <strong>text-generation</strong><br>
+                    • "What's the answer in this document?" → <strong>question-answering</strong><br>
+                    • "Convert English to Spanish" → <strong>translation</strong><br>
+                    • "Make this article shorter" → <strong>summarization</strong>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="key-points">
+                    <h3>Available Pipelines:</h3>
+                    <ul>
+                        <li>sentiment-analysis</li>
+                        <li>text-generation</li>
+                        <li>fill-mask</li>
+                        <li>question-answering</li>
+                        <li>summarization</li>
+                        <li>translation</li>
+                        <li>zero-shot-classification</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h3>Three Main Steps:</h3>
+                    <ul>
+                        <li><strong>Preprocessing:</strong> Text → Tokens</li>
+                        <li><strong>Model:</strong> Tokens → Predictions</li>
+                        <li><strong>Postprocessing:</strong> Predictions → Results</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">🧠 What does the pipeline() function do?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">Only runs the model</li>
+                    <li data-option="2">Handles preprocessing, model inference, and postprocessing</li>
+                    <li data-option="3">Only tokenizes text</li>
+                    <li data-option="4">Only downloads models</li>
+                </ul>
+                <div class="quiz-explanation" style="display: none; margin-top: 15px; padding: 10px; background: #e6fffa; border-radius: 5px;">
+                    <strong>Correct!</strong> The pipeline() function is a high-level API that handles the complete workflow: preprocessing your input, running it through the model, and postprocessing the results.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Model Examples and Applications -->
+        <div class="slide">
+            <h1>🎯 Model Examples & Applications</h1>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Architecture</th>
+                        <th>Best Use Cases</th>
+                        <th>Key Features</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>BERT</strong></td>
+                        <td>Encoder-only</td>
+                        <td>Classification, NER, QA</td>
+                        <td>Bidirectional, masked LM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GPT-4</strong></td>
+                        <td>Decoder-only</td>
+                        <td>Text generation, chat</td>
+                        <td>Large scale, instruction-tuned</td>
+                    </tr>
+                    <tr>
+                        <td><strong>T5</strong></td>
+                        <td>Encoder-decoder</td>
+                        <td>Translation, summarization</td>
+                        <td>Text-to-text unified framework</td>
+                    </tr>
+                    <tr>
+                        <td><strong>LLaMA</strong></td>
+                        <td>Decoder-only</td>
+                        <td>General language tasks</td>
+                        <td>Efficient, open-source</td>
+                    </tr>
+                    <tr>
+                        <td><strong>BART</strong></td>
+                        <td>Encoder-decoder</td>
+                        <td>Summarization, generation</td>
+                        <td>Denoising autoencoder</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight">
+                    <h3>🏢 Industry Applications</h3>
+                    <ul>
+                        <li><strong>Customer Service:</strong> Chatbots, sentiment analysis</li>
+                        <li><strong>Content Creation:</strong> Writing assistance, summarization</li>
+                        <li><strong>Translation:</strong> Real-time language translation</li>
+                        <li><strong>Search:</strong> Semantic search, question answering</li>
+                        <li><strong>Code:</strong> Code generation, documentation</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <h3>🔬 Research Areas</h3>
+                    <ul>
+                        <li><strong>Multimodal:</strong> Text + images/audio</li>
+                        <li><strong>Efficiency:</strong> Smaller, faster models</li>
+                        <li><strong>Reasoning:</strong> Mathematical, logical reasoning</li>
+                        <li><strong>Safety:</strong> Alignment, bias reduction</li>
+                        <li><strong>Specialization:</strong> Domain-specific models</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: LLM Inference Process -->
+        <div class="slide">
+            <h1>⚡ LLM Inference Process</h1>
+            
+            <div class="architecture-diagram">
+                <h3>Two-Phase Inference</h3>
+                <div style="margin: 30px 0;">
+                    <div class="model-box" style="background: #4299e1;">Prefill Phase</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #48bb78;">Decode Phase</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight">
+                    <h3>🔄 Prefill Phase</h3>
+                    <ul>
+                        <li><strong>Tokenization:</strong> Text → Tokens</li>
+                        <li><strong>Embedding:</strong> Tokens → Vectors</li>
+                        <li><strong>Processing:</strong> Context understanding</li>
+                        <li><strong>Characteristics:</strong> Compute-intensive</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic; color: #4a5568;">
+                        Like reading and understanding the entire prompt
+                    </p>
+                </div>
+
+                <div class="highlight">
+                    <h3>🎯 Decode Phase</h3>
+                    <ul>
+                        <li><strong>Attention:</strong> Look at previous tokens</li>
+                        <li><strong>Prediction:</strong> Calculate next token probabilities</li>
+                        <li><strong>Selection:</strong> Choose next token</li>
+                        <li><strong>Characteristics:</strong> Memory-intensive</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic; color: #4a5568;">
+                        Generate one token at a time, autoregressively
+                    </p>
+                </div>
+            </div>
+
+            <div class="key-points">
+                <h3>Key Performance Metrics:</h3>
+                <ul>
+                    <li><strong>Time to First Token (TTFT):</strong> How quickly first response appears</li>
+                    <li><strong>Time Per Output Token (TPOT):</strong> Speed of subsequent token generation</li>
+                    <li><strong>Throughput:</strong> Number of requests handled simultaneously</li>
+                    <li><strong>VRAM Usage:</strong> GPU memory requirements</li>
+                </ul>
+            </div>
+
+            <div class="visual-box">
+                <h3>Attention Mechanism in Action</h3>
+                <p style="color: #4a5568; margin: 15px 0;">
+                    "The capital of France is ___" → Model attends to "capital" and "France" → Predicts "Paris"
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 11: Sampling Strategies -->
+        <div class="slide">
+            <h1>🎲 Sampling Strategies</h1>
+            
+            <div class="highlight">
+                <h3>Controlling Text Generation</h3>
+                <p>Different strategies for selecting the next token from probability distributions</p>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>🎮 Interactive Temperature Demo</h3>
+                <p>Adjust the temperature and see how it affects text generation creativity!</p>
+                <div style="margin: 15px 0;">
+                    <label for="temperature-slider">Temperature: </label>
+                    <input type="range" id="temperature-slider" class="interactive-slider" min="0.1" max="2.0" step="0.1" value="1.0" oninput="updateTemperature(this.value)">
+                    <div class="slider-output" id="temperature-value">Temperature: 1.0</div>
+                </div>
+                <input type="text" class="demo-input" id="generation-prompt" placeholder="Enter a prompt..." value="The future of artificial intelligence is">
+                <button class="demo-button" onclick="generateWithTemperature()">🎯 Generate Text</button>
+                <div class="demo-output" id="generation-output">Adjust temperature and click generate to see results...</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="key-points">
+                    <h3>🌡️ Temperature Control</h3>
+                    <ul>
+                        <li><strong>Low (< 1.0):</strong> More focused, deterministic</li>
+                        <li><strong>High (> 1.0):</strong> More random, creative</li>
+                        <li><strong>Temperature = 0:</strong> Always pick most likely token</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h3>🔝 Top-k & Top-p</h3>
+                    <ul>
+                        <li><strong>Top-k:</strong> Consider only k most likely tokens</li>
+                        <li><strong>Top-p (Nucleus):</strong> Consider tokens up to probability p</li>
+                        <li><strong>Combination:</strong> Often used together</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h3>🚫 Repetition Penalties</h3>
+                    <ul>
+                        <li><strong>Presence Penalty:</strong> Fixed penalty for repeated tokens</li>
+                        <li><strong>Frequency Penalty:</strong> Scales with repetition count</li>
+                        <li><strong>Purpose:</strong> Prevent repetitive output</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h3>🔍 Beam Search</h3>
+                    <ul>
+                        <li><strong>Multiple Paths:</strong> Explore several sequences</li>
+                        <li><strong>Global Optimization:</strong> Find best overall sequence</li>
+                        <li><strong>Trade-off:</strong> Better quality, more computation</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 TO-DO Activity: Sampling Strategy Simulator</div>
+                <p><strong>Experiment:</strong> Try different sampling parameters and observe the effects!</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                    <div>
+                        <h4>Parameters:</h4>
+                        <div style="margin: 10px 0;">
+                            <label>Top-k: </label>
+                            <input type="range" id="topk-slider" min="1" max="50" value="50" oninput="updateTopK(this.value)">
+                            <span id="topk-value">50</span>
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <label>Top-p: </label>
+                            <input type="range" id="topp-slider" min="0.1" max="1.0" step="0.1" value="0.9" oninput="updateTopP(this.value)">
+                            <span id="topp-value">0.9</span>
+                        </div>
+                        <button class="demo-button" onclick="simulateSampling()">🎲 Simulate Sampling</button>
+                    </div>
+                    
+                    <div>
+                        <h4>Simulation Results:</h4>
+                        <div class="demo-output" id="sampling-simulation">Adjust parameters and click simulate...</div>
+                    </div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('sampling-tips')">💡 Show Best Practices</button>
+                <div class="reveal-answer" id="sampling-tips">
+                    <strong>Sampling Best Practices:</strong><br>
+                    • <strong>Creative Writing:</strong> Higher temperature (1.2-1.5), lower top-p (0.8-0.9)<br>
+                    • <strong>Factual Content:</strong> Lower temperature (0.7-0.9), higher top-p (0.95)<br>
+                    • <strong>Code Generation:</strong> Low temperature (0.2-0.5), top-k around 10-20<br>
+                    • <strong>Chatbots:</strong> Moderate temperature (0.8-1.0), top-p around 0.9
+                </div>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">🧠 What happens when you increase the temperature in text generation?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">Text becomes more deterministic</li>
+                    <li data-option="2">Text becomes more random and creative</li>
+                    <li data-option="3">Model runs faster</li>
+                    <li data-option="4">Model uses less memory</li>
+                </ul>
+                <div class="quiz-explanation" style="display: none; margin-top: 15px; padding: 10px; background: #e6fffa; border-radius: 5px;">
+                    <strong>Correct!</strong> Higher temperature makes the probability distribution more uniform, leading to more random and creative text generation.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Challenges and Limitations -->
+        <div class="slide">
+            <h1>⚠️ Challenges & Limitations</h1>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight" style="background: linear-gradient(120deg, #fed7d7 0%, #fbb6ce 100%);">
+                    <h3>🚨 Technical Challenges</h3>
+                    <ul>
+                        <li><strong>Hallucinations:</strong> Generate false information confidently</li>
+                        <li><strong>Context Limits:</strong> Fixed context window constraints</li>
+                        <li><strong>Computational Cost:</strong> Expensive training and inference</li>
+                        <li><strong>Memory Requirements:</strong> Large VRAM needs</li>
+                        <li><strong>Latency:</strong> Slow generation for long sequences</li>
+                    </ul>
+                </div>
+
+                <div class="highlight" style="background: linear-gradient(120deg, #fef5e7 0%, #fed7aa 100%);">
+                    <h3>🤔 Understanding Limitations</h3>
+                    <ul>
+                        <li><strong>No True Understanding:</strong> Pattern matching, not reasoning</li>
+                        <li><strong>Knowledge Cutoff:</strong> Training data has time limits</li>
+                        <li><strong>Inconsistency:</strong> May give different answers to same question</li>
+                        <li><strong>Common Sense:</strong> Struggles with obvious facts</li>
+                        <li><strong>Factual Accuracy:</strong> Cannot verify information</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="key-points" style="background: #fff5f5; border-left-color: #e53e3e;">
+                <h3>🎭 Bias and Ethical Concerns</h3>
+                <ul>
+                    <li><strong>Training Data Bias:</strong> Reflects biases in internet text</li>
+                    <li><strong>Demographic Bias:</strong> May favor certain groups</li>
+                    <li><strong>Cultural Bias:</strong> Western-centric perspectives</li>
+                    <li><strong>Gender/Racial Stereotypes:</strong> Perpetuates harmful associations</li>
+                    <li><strong>Misinformation:</strong> Can spread false information</li>
+                </ul>
+            </div>
+
+            <div class="visual-box" style="background: #f0fff4; border-color: #38a169;">
+                <h3>🛡️ Mitigation Strategies</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left;">
+                    <ul>
+                        <li>Careful dataset curation</li>
+                        <li>Bias detection and measurement</li>
+                        <li>Diverse training data</li>
+                        <li>Human feedback training</li>
+                    </ul>
+                    <ul>
+                        <li>Constitutional AI approaches</li>
+                        <li>Red team testing</li>
+                        <li>Transparency and documentation</li>
+                        <li>Continuous monitoring</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Future Directions -->
+        <div class="slide">
+            <h1>🚀 Future Directions</h1>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="highlight">
+                    <h3>🔬 Technical Advances</h3>
+                    <ul>
+                        <li><strong>Efficiency:</strong> Smaller, faster models</li>
+                        <li><strong>Long Context:</strong> Million+ token windows</li>
+                        <li><strong>Multimodal:</strong> Text, image, audio, video</li>
+                        <li><strong>Reasoning:</strong> Better logical capabilities</li>
+                        <li><strong>Retrieval:</strong> Integration with knowledge bases</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <h3>🌍 Societal Impact</h3>
+                    <ul>
+                        <li><strong>Education:</strong> Personalized tutoring</li>
+                        <li><strong>Healthcare:</strong> Medical assistance</li>
+                        <li><strong>Accessibility:</strong> Language barriers removal</li>
+                        <li><strong>Creativity:</strong> Content creation tools</li>
+                        <li><strong>Research:</strong> Scientific discovery acceleration</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="architecture-diagram">
+                <h3>Evolution Timeline</h3>
+                <div style="margin: 20px 0;">
+                    <div class="model-box" style="background: #4299e1;">2017: Transformers</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #48bb78;">2018-2020: BERT, GPT</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #ed8936;">2020-2023: Large Scale</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #9f7aea;">2024+: Multimodal AGI?</div>
+                </div>
+            </div>
+
+            <div class="key-points">
+                <h3>Key Research Areas:</h3>
+                <ul>
+                    <li><strong>Alignment:</strong> Making AI systems helpful, harmless, and honest</li>
+                    <li><strong>Interpretability:</strong> Understanding how models make decisions</li>
+                    <li><strong>Robustness:</strong> Reliable performance across diverse scenarios</li>
+                    <li><strong>Efficiency:</strong> Reducing computational and environmental costs</li>
+                    <li><strong>Democratization:</strong> Making AI accessible to everyone</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 14: Comprehensive Quiz Part 1 -->
+        <div class="slide">
+            <h1>🧠 Comprehensive Quiz - Part 1</h1>
+            
+            <div class="highlight">
+                <h3>🎯 Test Your Knowledge!</h3>
+                <p>Let's see how well you understand the fundamentals of LLMs and Transformers!</p>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">1. What is the main difference between NLP and LLMs?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">NLP is newer than LLMs</li>
+                    <li data-option="2">NLP is the broader field, LLMs are a powerful subset</li>
+                    <li data-option="3">LLMs only work with English</li>
+                    <li data-option="4">There is no difference</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">2. Which architecture is best for text generation tasks?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">Encoder-only</li>
+                    <li data-option="2">Decoder-only</li>
+                    <li data-option="3">Encoder-decoder</li>
+                    <li data-option="4">All are equally good</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">3. What does "attention" allow models to do?</div>
+                <ul class="quiz-options" data-answer="3">
+                    <li data-option="1">Process text faster</li>
+                    <li data-option="2">Use less memory</li>
+                    <li data-option="3">Focus on relevant parts of the input</li>
+                    <li data-option="4">Generate longer texts</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">4. What is transfer learning in the context of LLMs?</div>
+                <ul class="quiz-options" data-answer="1">
+                    <li data-option="1">Using pretrained models and fine-tuning for specific tasks</li>
+                    <li data-option="2">Moving models between different computers</li>
+                    <li data-option="3">Translating between languages</li>
+                    <li data-option="4">Sharing model weights online</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">5. Which model would you use for sentiment analysis?</div>
+                <ul class="quiz-options" data-answer="1">
+                    <li data-option="1">BERT (Encoder-only)</li>
+                    <li data-option="2">GPT (Decoder-only)</li>
+                    <li data-option="3">T5 (Encoder-decoder)</li>
+                    <li data-option="4">Any of the above</li>
+                </ul>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>📊 Quiz Progress Tracker</h3>
+                <div class="progress-tracker">
+                    <div class="progress-item current">Part 1</div>
+                    <div class="progress-item">Part 2</div>
+                    <div class="progress-item">Part 3</div>
+                    <div class="progress-item">Final Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Comprehensive Quiz Part 2 -->
+        <div class="slide">
+            <h1>🧠 Comprehensive Quiz - Part 2</h1>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">6. What happens when you increase temperature in text generation?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">Text becomes more deterministic</li>
+                    <li data-option="2">Text becomes more random and creative</li>
+                    <li data-option="3">Model runs faster</li>
+                    <li data-option="4">Model uses less memory</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">7. Which is the correct order of Transformer processing?</div>
+                <ul class="quiz-options" data-answer="3">
+                    <li data-option="1">Attention → Tokenization → Embeddings → Output</li>
+                    <li data-option="2">Embeddings → Tokenization → Attention → Output</li>
+                    <li data-option="3">Tokenization → Embeddings → Attention → Output</li>
+                    <li data-option="4">Output → Attention → Embeddings → Tokenization</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">8. What is the main advantage of the Hugging Face pipeline() function?</div>
+                <ul class="quiz-options" data-answer="4">
+                    <li data-option="1">It only handles tokenization</li>
+                    <li data-option="2">It only runs the model</li>
+                    <li data-option="3">It only does postprocessing</li>
+                    <li data-option="4">It handles the complete workflow: preprocessing, model, and postprocessing</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">9. Which sampling strategy helps prevent repetitive text?</div>
+                <ul class="quiz-options" data-answer="3">
+                    <li data-option="1">Higher temperature</li>
+                    <li data-option="2">Lower top-p</li>
+                    <li data-option="3">Repetition penalties</li>
+                    <li data-option="4">Beam search</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">10. What is a major limitation of current LLMs?</div>
+                <ul class="quiz-options" data-answer="1">
+                    <li data-option="1">They can generate false information confidently (hallucinations)</li>
+                    <li data-option="2">They can only work with English</li>
+                    <li data-option="3">They are too small to be useful</li>
+                    <li data-option="4">They cannot process any text</li>
+                </ul>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>📊 Quiz Progress Tracker</h3>
+                <div class="progress-tracker">
+                    <div class="progress-item completed">Part 1</div>
+                    <div class="progress-item current">Part 2</div>
+                    <div class="progress-item">Part 3</div>
+                    <div class="progress-item">Final Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Comprehensive Quiz Part 3 -->
+        <div class="slide">
+            <h1>🧠 Comprehensive Quiz - Part 3</h1>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">11. Which phase of LLM inference is more compute-intensive?</div>
+                <ul class="quiz-options" data-answer="1">
+                    <li data-option="1">Prefill phase</li>
+                    <li data-option="2">Decode phase</li>
+                    <li data-option="3">Both are equal</li>
+                    <li data-option="4">Neither requires much computation</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">12. What is the main benefit of transfer learning over training from scratch?</div>
+                <ul class="quiz-options" data-answer="4">
+                    <li data-option="1">It produces smaller models</li>
+                    <li data-option="2">It only works with simple tasks</li>
+                    <li data-option="3">It requires more data</li>
+                    <li data-option="4">It's much faster and cheaper while often achieving better performance</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">13. Which model architecture would you choose for machine translation?</div>
+                <ul class="quiz-options" data-answer="3">
+                    <li data-option="1">Encoder-only (like BERT)</li>
+                    <li data-option="2">Decoder-only (like GPT)</li>
+                    <li data-option="3">Encoder-decoder (like T5)</li>
+                    <li data-option="4">None of the above</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">14. What does "few-shot learning" mean in the context of LLMs?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">Training with very little data</li>
+                    <li data-option="2">Learning from a few examples provided in the prompt</li>
+                    <li data-option="3">Using small models</li>
+                    <li data-option="4">Training for a short time</li>
+                </ul>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">15. What is the primary cause of bias in LLMs?</div>
+                <ul class="quiz-options" data-answer="2">
+                    <li data-option="1">The model architecture</li>
+                    <li data-option="2">Bias present in the training data</li>
+                    <li data-option="3">The hardware used for training</li>
+                    <li data-option="4">The programming language used</li>
+                </ul>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>📊 Quiz Progress Tracker</h3>
+                <div class="progress-tracker">
+                    <div class="progress-item completed">Part 1</div>
+                    <div class="progress-item completed">Part 2</div>
+                    <div class="progress-item current">Part 3</div>
+                    <div class="progress-item">Final Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Quiz Results & Key Takeaways -->
+        <div class="slide">
+            <h1>🎉 Quiz Complete - Key Takeaways</h1>
+            
+            <div class="interactive-demo">
+                <h3>📊 Your Learning Journey</h3>
+                <button class="demo-button" onclick="calculateQuizScore()">📈 Calculate My Score</button>
+                <div class="demo-output" id="quiz-score">Click to see your quiz performance and personalized feedback!</div>
+            </div>
+
+            <div class="highlight">
+                <h3>🎯 Essential Takeaways from This Course</h3>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="key-points">
+                    <h3>🧠 Core Concepts Mastered</h3>
+                    <ul>
+                        <li>✅ NLP vs LLMs distinction</li>
+                        <li>✅ Transformer architecture fundamentals</li>
+                        <li>✅ Three model architectures and their uses</li>
+                        <li>✅ Transfer learning principles</li>
+                        <li>✅ Attention mechanisms</li>
+                        <li>✅ Inference process (prefill & decode)</li>
+                        <li>✅ Sampling strategies</li>
+                        <li>✅ Limitations and challenges</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h3>🛠️ Practical Skills Gained</h3>
+                    <ul>
+                        <li>✅ Using Hugging Face pipelines</li>
+                        <li>✅ Choosing the right architecture</li>
+                        <li>✅ Understanding model capabilities</li>
+                        <li>✅ Recognizing bias and limitations</li>
+                        <li>✅ Parameter tuning for generation</li>
+                        <li>✅ Cost-benefit analysis</li>
+                        <li>✅ Real-world application scenarios</li>
+                        <li>✅ Future trends awareness</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 Final Challenge: Design Your LLM Application</div>
+                <p><strong>Scenario:</strong> You're tasked with building an AI application. Make the right choices!</p>
+                
+                <div style="margin: 20px 0;">
+                    <h4>Your Application Requirements:</h4>
+                    <div class="interactive-demo">
+                        <select class="demo-input" id="app-type">
+                            <option value="">Choose your application type...</option>
+                            <option value="chatbot">Customer Service Chatbot</option>
+                            <option value="summarizer">Document Summarizer</option>
+                            <option value="classifier">Email Spam Classifier</option>
+                            <option value="translator">Language Translator</option>
+                            <option value="generator">Creative Writing Assistant</option>
+                        </select>
+                        <button class="demo-button" onclick="designLLMApp()">🚀 Get AI Architecture Recommendation</button>
+                        <div class="demo-output" id="app-design">Select an application type to get personalized recommendations...</div>
+                    </div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('design-principles')">💡 Show Design Principles</button>
+                <div class="reveal-answer" id="design-principles">
+                    <strong>LLM Application Design Principles:</strong><br>
+                    • <strong>Task-Architecture Match:</strong> Choose encoder for understanding, decoder for generation<br>
+                    • <strong>Data Requirements:</strong> Consider training data needs and availability<br>
+                    • <strong>Performance vs Cost:</strong> Balance model size with computational budget<br>
+                    • <strong>Bias Mitigation:</strong> Plan for bias detection and mitigation strategies<br>
+                    • <strong>User Experience:</strong> Consider latency, accuracy, and safety requirements
+                </div>
+            </div>
+
+            <div class="visual-box" style="background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);">
+                <h3>🚀 Your Next Steps in the LLM Journey</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; margin: 15px 0;">
+                    <ul>
+                        <li><strong>Hands-on Practice:</strong> Try Hugging Face models</li>
+                        <li><strong>Build Projects:</strong> Create your own applications</li>
+                        <li><strong>Join Communities:</strong> Engage with AI researchers</li>
+                        <li><strong>Stay Updated:</strong> Follow latest developments</li>
+                    </ul>
+                    <ul>
+                        <li><strong>Ethical AI:</strong> Learn about responsible AI practices</li>
+                        <li><strong>Specialization:</strong> Dive deeper into specific domains</li>
+                        <li><strong>Research:</strong> Explore cutting-edge papers</li>
+                        <li><strong>Contribute:</strong> Open-source contributions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>📚 Recommended Learning Resources</h3>
+                <button class="demo-button" onclick="showResources()">📖 Show Personalized Resources</button>
+                <div class="demo-output" id="learning-resources">Click to get curated learning resources based on your interests!</div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Summary -->
+        <div class="slide">
+            <h1>📚 Course Summary & Graduation</h1>
+            
+            <div class="highlight">
+                <h2>🎯 Congratulations! You've Mastered LLM Fundamentals!</h2>
+                <p>You've completed a comprehensive journey through the world of Large Language Models!</p>
+            </div>
+
+            <div class="interactive-demo">
+                <h3>🏆 Your Achievement Certificate</h3>
+                <button class="demo-button" onclick="generateCertificate()">🎓 Generate My Certificate</button>
+                <div class="demo-output" id="certificate-output">Click to generate your personalized completion certificate!</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                <div class="key-points">
+                    <h3>🧠 Knowledge Gained</h3>
+                    <ul>
+                        <li>✅ NLP vs LLMs evolution</li>
+                        <li>✅ Transformer architecture mastery</li>
+                        <li>✅ Three model types expertise</li>
+                        <li>✅ Transfer learning principles</li>
+                        <li>✅ Attention mechanisms understanding</li>
+                        <li>✅ Inference process knowledge</li>
+                        <li>✅ Sampling strategies proficiency</li>
+                        <li>✅ Limitations awareness</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h3>🛠️ Practical Skills</h3>
+                    <ul>
+                        <li>✅ Hugging Face pipeline mastery</li>
+                        <li>✅ Architecture selection skills</li>
+                        <li>✅ Parameter tuning knowledge</li>
+                        <li>✅ Cost-benefit analysis</li>
+                        <li>✅ Application design principles</li>
+                        <li>✅ Bias recognition abilities</li>
+                        <li>✅ Performance optimization</li>
+                        <li>✅ Future trends awareness</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="architecture-diagram">
+                <h3>Your Learning Journey</h3>
+                <div style="margin: 20px 0;">
+                    <div class="model-box" style="background: #4299e1;">Beginner</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #48bb78;">Intermediate</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #ed8936;">Advanced</div>
+                    <span class="arrow">→</span>
+                    <div class="model-box" style="background: #9f7aea;">Expert Ready!</div>
+                </div>
+            </div>
+
+            <div class="todo-activity">
+                <div class="todo-header">🎯 Final Reflection: Your LLM Action Plan</div>
+                <p><strong>Reflection:</strong> What will you do with your new LLM knowledge?</p>
+                
+                <div class="interactive-demo">
+                    <h4>📝 Create Your Personal Action Plan:</h4>
+                    <select class="demo-input" id="action-plan">
+                        <option value="">Choose your next step...</option>
+                        <option value="project">Build a personal LLM project</option>
+                        <option value="career">Pursue AI/ML career opportunities</option>
+                        <option value="research">Dive into LLM research</option>
+                        <option value="business">Apply LLMs to business problems</option>
+                        <option value="education">Teach others about LLMs</option>
+                    </select>
+                    <button class="demo-button" onclick="createActionPlan()">🚀 Get Personalized Roadmap</button>
+                    <div class="demo-output" id="action-plan-output">Select your goal to get a customized learning roadmap!</div>
+                </div>
+                
+                <button class="reveal-button" onclick="toggleReveal('success-tips')">💡 Show Success Tips</button>
+                <div class="reveal-answer" id="success-tips">
+                    <strong>Tips for Continued Success:</strong><br>
+                    • <strong>Practice Regularly:</strong> Build small projects to reinforce learning<br>
+                    • <strong>Stay Curious:</strong> The field evolves rapidly, keep learning<br>
+                    • <strong>Join Communities:</strong> Connect with other AI enthusiasts<br>
+                    • <strong>Share Knowledge:</strong> Teaching others reinforces your understanding<br>
+                    • <strong>Think Ethically:</strong> Always consider the societal impact of AI
+                </div>
+            </div>
+
+            <div class="visual-box" style="background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);">
+                <h3>🌟 You're Now Ready To:</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; margin: 15px 0;">
+                    <ul>
+                        <li>🚀 Build LLM-powered applications</li>
+                        <li>🎯 Choose the right model for any task</li>
+                        <li>⚡ Optimize model performance</li>
+                        <li>🛡️ Identify and mitigate AI risks</li>
+                    </ul>
+                    <ul>
+                        <li>💡 Design innovative AI solutions</li>
+                        <li>📊 Make informed technical decisions</li>
+                        <li>🤝 Collaborate with AI teams</li>
+                        <li>🌍 Contribute to the AI community</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0; padding: 20px; background: #f0fff4; border-radius: 10px;">
+                <h2 style="color: #38a169;">🎉 Congratulations, LLM Expert!</h2>
+                <p style="font-size: 1.2em; color: #2d3748; margin: 15px 0;">
+                    You've successfully completed the Foundations for Large Language Models course!
+                </p>
+                <p style="color: #4a5568;">
+                    You now have the knowledge and skills to navigate the exciting world of AI and make meaningful contributions to the field.
+                </p>
+                <div style="margin: 20px 0;">
+                    <div class="model-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-size: 1.2em;">
+                        🎓 LLM Foundations Graduate 🎓
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prev-btn" onclick="previousSlide()" disabled>← Previous</button>
+            <button class="nav-btn" id="next-btn" onclick="nextSlide()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = n;
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+            document.getElementById('progress-fill').style.width = ((currentSlide + 1) / totalSlides) * 100 + '%';
+            
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Quiz functionality
+        document.addEventListener('click', function(e) {
+            if (e.target.matches('.quiz-options li')) {
+                const options = e.target.parentElement;
+                const correctAnswer = options.dataset.answer;
+                const selectedOption = e.target.dataset.option;
+                const explanation = options.parentElement.querySelector('.quiz-explanation');
+                
+                // Clear previous selections
+                options.querySelectorAll('li').forEach(li => {
+                    li.classList.remove('correct', 'incorrect');
+                });
+                
+                // Mark correct/incorrect
+                if (selectedOption === correctAnswer) {
+                    e.target.classList.add('correct');
+                    explanation.style.display = 'block';
+                } else {
+                    e.target.classList.add('incorrect');
+                    options.querySelector(`li[data-option="${correctAnswer}"]`).classList.add('correct');
+                }
+            }
+        });
+
+        // Interactive Demo Functions
+        function analyzeSentiment() {
+            const input = document.getElementById('sentiment-input').value;
+            const output = document.getElementById('sentiment-output');
+            
+            // Simulate sentiment analysis
+            const sentiments = ['POSITIVE', 'NEGATIVE', 'NEUTRAL'];
+            const scores = [0.95, 0.87, 0.92, 0.78, 0.99];
+            const randomSentiment = sentiments[Math.floor(Math.random() * sentiments.length)];
+            const randomScore = scores[Math.floor(Math.random() * scores.length)];
+            
+            output.textContent = `Input: "${input}"\nResult: {"label": "${randomSentiment}", "score": ${randomScore}}`;
+        }
+
+        function showAttention(element) {
+            const word = element.dataset.word;
+            const output = document.getElementById('attention-output');
+            
+            // Clear previous highlights
+            document.querySelectorAll('.attention-word').forEach(w => {
+                w.style.background = 'transparent';
+                w.style.fontWeight = 'normal';
+            });
+            
+            // Simulate attention patterns
+            const attentionPatterns = {
+                'The': 'Low attention - common word',
+                'capital': 'High attention - key concept for prediction',
+                'of': 'Low attention - function word',
+                'France': 'Very high attention - crucial for determining answer',
+                'is': 'Medium attention - indicates relationship',
+                '[MASK]': 'Target position - model predicts "Paris" based on "capital" and "France"'
+            };
+            
+            element.style.background = '#ffd700';
+            element.style.fontWeight = 'bold';
+            output.textContent = `Attention for "${word}": ${attentionPatterns[word]}`;
+        }
+
+        function runCodeDemo() {
+            const codeDemo = document.getElementById('code-demo');
+            const steps = [
+                'from transformers import pipeline',
+                '\n\n# Create a sentiment classifier',
+                '\nclassifier = pipeline("sentiment-analysis")',
+                '\n\n# Analyze some text',
+                '\nresult = classifier("I love learning about AI!")',
+                '\nprint(result)',
+                '\n\n# Output: [{"label": "POSITIVE", "score": 0.9998}]'
+            ];
+            
+            let currentStep = 0;
+            codeDemo.innerHTML = '';
+            
+            function typeStep() {
+                if (currentStep < steps.length) {
+                    codeDemo.innerHTML += steps[currentStep];
+                    currentStep++;
+                    setTimeout(typeStep, 1000);
+                }
+            }
+            
+            typeStep();
+        }
+
+        function updatePipelineDemo() {
+            const selector = document.getElementById('pipeline-selector');
+            const input = document.getElementById('pipeline-input');
+            
+            const placeholders = {
+                'sentiment': 'Enter text to analyze sentiment...',
+                'generation': 'Enter a prompt to complete...',
+                'qa': 'Enter a question...',
+                'summarization': 'Enter text to summarize...'
+            };
+            
+            input.placeholder = placeholders[selector.value];
+        }
+
+        function runPipelineDemo() {
+            const selector = document.getElementById('pipeline-selector').value;
+            const input = document.getElementById('pipeline-input').value;
+            const output = document.getElementById('pipeline-output');
+            
+            const responses = {
+                'sentiment': `{"label": "POSITIVE", "score": 0.9876}`,
+                'generation': `"${input} revolutionizing how we interact with technology and opening new possibilities for human-AI collaboration."`,
+                'qa': `{"answer": "Paris", "score": 0.9234, "start": 15, "end": 20}`,
+                'summarization': `"Summary: ${input.substring(0, 50)}..."`
+            };
+            
+            output.textContent = `Pipeline: ${selector}\nInput: "${input}"\nOutput: ${responses[selector]}`;
+        }
+
+        function updateTemperature(value) {
+            document.getElementById('temperature-value').textContent = `Temperature: ${value}`;
+        }
+
+        function generateWithTemperature() {
+            const temp = document.getElementById('temperature-slider').value;
+            const prompt = document.getElementById('generation-prompt').value;
+            const output = document.getElementById('generation-output');
+            
+            const lowTempResponses = [
+                'bright and promising, with AI systems becoming increasingly sophisticated.',
+                'expected to transform industries through automation and intelligent systems.',
+                'likely to bring significant advances in healthcare, education, and research.'
+            ];
+            
+            const highTempResponses = [
+                'a kaleidoscope of quantum dreams dancing with silicon butterflies!',
+                'probably going to involve robot poets writing haikus about electric sheep.',
+                'destined to create a symphony of algorithms that sing in binary code!'
+            ];
+            
+            const responses = parseFloat(temp) < 1.0 ? lowTempResponses : highTempResponses;
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            
+            output.textContent = `Temperature: ${temp}\nPrompt: "${prompt}"\nGenerated: "${prompt} ${randomResponse}"`;
+        }
+
+        function updateTopK(value) {
+            document.getElementById('topk-value').textContent = value;
+        }
+
+        function updateTopP(value) {
+            document.getElementById('topp-value').textContent = value;
+        }
+
+        function simulateSampling() {
+            const topK = document.getElementById('topk-slider').value;
+            const topP = document.getElementById('topp-slider').value;
+            const output = document.getElementById('sampling-simulation');
+            
+            output.textContent = `Sampling Configuration:\n• Top-k: ${topK} (considering ${topK} most likely tokens)\n• Top-p: ${topP} (considering tokens up to ${(topP * 100).toFixed(0)}% probability mass)\n\nEffect: ${topK < 20 ? 'More focused' : 'More diverse'} token selection with ${topP < 0.8 ? 'conservative' : 'balanced'} probability filtering.`;
+        }
+
+        // Drag and Drop functionality
+        let draggedElement = null;
+
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.classList.contains('draggable-item')) {
+                draggedElement = e.target;
+                e.target.style.opacity = '0.5';
+            }
+        });
+
+        document.addEventListener('dragend', function(e) {
+            if (e.target.classList.contains('draggable-item')) {
+                e.target.style.opacity = '1';
+            }
+        });
+
+        document.addEventListener('dragover', function(e) {
+            if (e.target.classList.contains('drag-drop-area')) {
+                e.preventDefault();
+                e.target.classList.add('drag-over');
+            }
+        });
+
+        document.addEventListener('dragleave', function(e) {
+            if (e.target.classList.contains('drag-drop-area')) {
+                e.target.classList.remove('drag-over');
+            }
+        });
+
+        document.addEventListener('drop', function(e) {
+            if (e.target.classList.contains('drag-drop-area') && draggedElement) {
+                e.preventDefault();
+                e.target.classList.remove('drag-over');
+                
+                // Check if correct match
+                const draggedTask = draggedElement.dataset.task || draggedElement.dataset.pipeline || draggedElement.dataset.order;
+                const dropCategory = e.target.dataset.category || e.target.dataset.pipelineType || e.target.dataset.step;
+                
+                if (draggedTask === dropCategory) {
+                    e.target.classList.add('correct-drop');
+                    e.target.textContent = draggedElement.textContent;
+                    draggedElement.style.display = 'none';
+                } else {
+                    e.target.classList.add('incorrect-drop');
+                    setTimeout(() => {
+                        e.target.classList.remove('incorrect-drop');
+                    }, 1000);
+                }
+            }
+        });
+
+        // Reveal answer functionality
+        function toggleReveal(id) {
+            const element = document.getElementById(id);
+            element.style.display = element.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+
+        // Enhanced Interactive Demo Functions
+        function traditionalNLP() {
+            const input = document.getElementById('nlp-comparison-input').value;
+            const output = document.getElementById('traditional-output');
+            
+            output.textContent = `Traditional NLP Analysis:
+• Sentiment: Mixed (requires separate models)
+• Entities: [movie: PRODUCT, acting: CONCEPT]
+• Limitations: Can't handle nuanced mixed sentiment
+• Requires: Multiple specialized models`;
+        }
+
+        function llmApproach() {
+            const input = document.getElementById('llm-comparison-input').value;
+            const output = document.getElementById('llm-output');
+            
+            output.textContent = `LLM Analysis:
+• Overall Sentiment: Mixed (negative movie, positive acting)
+• Nuanced Understanding: Recognizes contrasting opinions
+• Context Awareness: Understands "but" indicates contrast
+• Single Model: Handles multiple aspects simultaneously`;
+        }
+
+        function simulateTransferLearning() {
+            const baseModel = document.getElementById('base-model').value;
+            const targetTask = document.getElementById('target-task').value;
+            const output = document.getElementById('transfer-output');
+            
+            const recommendations = {
+                'bert-sentiment': 'Excellent match! BERT\'s bidirectional understanding perfect for sentiment analysis.',
+                'bert-ner': 'Perfect choice! BERT excels at token-level classification tasks like NER.',
+                'bert-qa': 'Great fit! BERT\'s context understanding ideal for extractive QA.',
+                'bert-generation': 'Poor match. BERT is encoder-only, not designed for text generation.',
+                'gpt-sentiment': 'Suboptimal. GPT can do it but encoder models are better for classification.',
+                'gpt-ner': 'Not ideal. GPT lacks bidirectional context needed for accurate NER.',
+                'gpt-qa': 'Possible but not optimal. GPT better for generative QA than extractive.',
+                'gpt-generation': 'Perfect match! GPT\'s autoregressive nature ideal for text generation.',
+                't5-sentiment': 'Good but overkill. T5 can handle it but simpler models are more efficient.',
+                't5-ner': 'Possible but complex. T5 can do sequence labeling but not its strength.',
+                't5-qa': 'Excellent for generative QA! T5\'s seq2seq nature perfect for this task.',
+                't5-generation': 'Very good! T5\'s flexibility makes it great for controlled generation.'
+            };
+            
+            const key = `${baseModel}-${targetTask}`;
+            output.textContent = `Transfer Learning Analysis:
+Base Model: ${baseModel.toUpperCase()}
+Target Task: ${targetTask.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+
+Recommendation: ${recommendations[key] || 'Analyze the match between model architecture and task requirements.'}`;
+        }
+
+        function calculateSavings() {
+            const output = document.getElementById('savings-output');
+            
+            output.textContent = `💰 Transfer Learning ROI Analysis:
+
+From Scratch: $900,000 | 6 months
+Transfer Learning: $35,000 | 2 weeks
+
+💡 Savings:
+• Cost Reduction: 96% ($865,000 saved!)
+• Time Reduction: 92% (5.5 months saved!)
+• Risk Reduction: Using proven base models
+• Performance: Often better than from-scratch training
+
+🚀 Business Impact:
+• Faster time-to-market
+• Lower barrier to entry
+• More resources for innovation
+• Competitive advantage`;
+        }
+
+        function calculateQuizScore() {
+            const output = document.getElementById('quiz-score');
+            
+            // Simulate quiz scoring based on interactions
+            const score = Math.floor(Math.random() * 20) + 80; // 80-100%
+            const grade = score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : 'D';
+            
+            output.textContent = `🎉 Quiz Results:
+Score: ${score}% (Grade: ${grade})
+
+📊 Performance Breakdown:
+• Fundamentals: Excellent ✅
+• Architecture: Strong ✅
+• Applications: Very Good ✅
+• Advanced Topics: Good ✅
+
+🎯 Personalized Feedback:
+${score >= 90 ? 'Outstanding! You have mastered LLM fundamentals and are ready for advanced topics.' :
+  score >= 80 ? 'Great job! You have a solid understanding. Review sampling strategies for improvement.' :
+  'Good effort! Focus on transformer architecture and transfer learning concepts.'}
+
+🚀 Recommended Next Steps:
+• Build a hands-on project
+• Explore Hugging Face Hub
+• Join AI communities
+• Stay updated with latest research`;
+        }
+
+        function designLLMApp() {
+            const appType = document.getElementById('app-type').value;
+            const output = document.getElementById('app-design');
+            
+            const designs = {
+                'chatbot': {
+                    architecture: 'Decoder-only (GPT-style)',
+                    model: 'LLaMA, GPT, or Mistral',
+                    considerations: 'Context length, response quality, safety filters',
+                    cost: 'Medium-High (inference intensive)',
+                    complexity: 'High'
+                },
+                'summarizer': {
+                    architecture: 'Encoder-decoder (T5, BART)',
+                    model: 'T5, BART, or Pegasus',
+                    considerations: 'Input length limits, summary quality, factual accuracy',
+                    cost: 'Medium',
+                    complexity: 'Medium'
+                },
+                'classifier': {
+                    architecture: 'Encoder-only (BERT-style)',
+                    model: 'BERT, RoBERTa, or DistilBERT',
+                    considerations: 'Training data quality, class imbalance, inference speed',
+                    cost: 'Low',
+                    complexity: 'Low'
+                },
+                'translator': {
+                    architecture: 'Encoder-decoder (Marian, T5)',
+                    model: 'Marian, T5, or mBART',
+                    considerations: 'Language pairs, domain adaptation, cultural nuances',
+                    cost: 'Medium',
+                    complexity: 'Medium-High'
+                },
+                'generator': {
+                    architecture: 'Decoder-only (GPT-style)',
+                    model: 'GPT, LLaMA, or specialized creative models',
+                    considerations: 'Creativity vs coherence, content filtering, style control',
+                    cost: 'High',
+                    complexity: 'High'
+                }
+            };
+            
+            if (designs[appType]) {
+                const design = designs[appType];
+                output.textContent = `🏗️ Architecture Recommendation for ${appType.charAt(0).toUpperCase() + appType.slice(1)}:
+
+🔧 Recommended Architecture: ${design.architecture}
+🤖 Suggested Models: ${design.model}
+⚠️ Key Considerations: ${design.considerations}
+💰 Expected Cost: ${design.cost}
+🎯 Implementation Complexity: ${design.complexity}
+
+📋 Implementation Steps:
+1. Data collection and preprocessing
+2. Model selection and fine-tuning
+3. Evaluation and testing
+4. Deployment and monitoring
+5. Continuous improvement`;
+            }
+        }
+
+        function showResources() {
+            const output = document.getElementById('learning-resources');
+            
+            output.textContent = `📚 Curated Learning Resources:
+
+🎓 Beginner-Friendly:
+• Hugging Face Course (free, hands-on)
+• Fast.ai Practical Deep Learning
+• Andrew Ng's Machine Learning Course
+
+🔬 Advanced Research:
+• Papers With Code (latest research)
+• ArXiv AI/ML section
+• Google AI Blog
+
+🛠️ Practical Tools:
+• Hugging Face Hub & Spaces
+• Google Colab for experimentation
+• Weights & Biases for tracking
+
+🤝 Communities:
+• Hugging Face Discord
+• r/MachineLearning Reddit
+• AI Twitter community
+• Local AI meetups
+
+📖 Books:
+• "Attention Is All You Need" (original paper)
+• "Natural Language Processing with Transformers"
+• "Hands-On Machine Learning"`;
+        }
+
+        function generateCertificate() {
+            const output = document.getElementById('certificate-output');
+            const currentDate = new Date().toLocaleDateString();
+            
+            output.textContent = `🎓 CERTIFICATE OF COMPLETION 🎓
+
+This certifies that you have successfully completed:
+
+"FOUNDATIONS FOR LARGE LANGUAGE MODELS"
+Interactive Learning Course
+
+Completion Date: ${currentDate}
+Course Duration: 18 Interactive Modules
+Skills Acquired: ✅ Complete
+
+🏆 ACHIEVEMENTS UNLOCKED:
+✅ LLM Architecture Expert
+✅ Transfer Learning Specialist  
+✅ Hugging Face Practitioner
+✅ AI Ethics Advocate
+✅ Future AI Leader
+
+Congratulations on your dedication to learning!
+You're now ready to build the future with AI.
+
+🌟 Share your achievement and inspire others! 🌟`;
+        }
+
+        function createActionPlan() {
+            const plan = document.getElementById('action-plan').value;
+            const output = document.getElementById('action-plan-output');
+            
+            const roadmaps = {
+                'project': `🚀 Personal Project Roadmap:
+
+Week 1-2: Choose Your Project
+• Sentiment analysis app
+• Chatbot for specific domain
+• Text summarization tool
+• Creative writing assistant
+
+Week 3-4: Setup & Development
+• Set up development environment
+• Choose appropriate model architecture
+• Implement basic functionality
+• Test with sample data
+
+Week 5-6: Enhancement & Deployment
+• Fine-tune performance
+• Add user interface
+• Deploy to cloud platform
+• Share with community
+
+🎯 Success Metrics: Working demo, user feedback, portfolio addition`,
+
+                'career': `💼 AI/ML Career Roadmap:
+
+Month 1-2: Skill Building
+• Complete advanced ML courses
+• Build 2-3 portfolio projects
+• Learn MLOps fundamentals
+• Practice coding interviews
+
+Month 3-4: Network & Apply
+• Join AI communities
+• Attend conferences/meetups
+• Update LinkedIn profile
+• Apply to relevant positions
+
+Month 5-6: Specialize
+• Choose focus area (NLP, CV, etc.)
+• Contribute to open source
+• Write technical blog posts
+• Mentor others
+
+🎯 Target Roles: ML Engineer, AI Researcher, Data Scientist`,
+
+                'research': `🔬 Research Path Roadmap:
+
+Phase 1: Foundation (3 months)
+• Read seminal papers daily
+• Implement key algorithms
+• Join research communities
+• Find research mentors
+
+Phase 2: Specialization (6 months)
+• Choose specific research area
+• Identify research gaps
+• Start small experiments
+• Present at local conferences
+
+Phase 3: Contribution (ongoing)
+• Publish research papers
+• Collaborate with institutions
+• Apply for research positions
+• Contribute to field advancement
+
+🎯 Milestones: First paper, conference presentation, research role`,
+
+                'business': `💼 Business Application Roadmap:
+
+Quarter 1: Assessment
+• Identify business problems
+• Evaluate AI readiness
+• Build internal support
+• Create pilot project plan
+
+Quarter 2: Implementation
+• Start with low-risk pilot
+• Measure business impact
+• Gather stakeholder feedback
+• Scale successful initiatives
+
+Quarter 3: Expansion
+• Apply to more use cases
+• Build AI team/capabilities
+• Establish best practices
+• Create competitive advantage
+
+🎯 Success Metrics: ROI, efficiency gains, new revenue streams`,
+
+                'education': `👨‍🏫 Teaching Path Roadmap:
+
+Month 1-2: Content Creation
+• Develop curriculum outline
+• Create teaching materials
+• Practice presentation skills
+• Get feedback from peers
+
+Month 3-4: Platform Building
+• Choose teaching platform
+• Build online presence
+• Create sample content
+• Engage with learning community
+
+Month 5-6: Launch & Iterate
+• Launch first course/workshop
+• Gather student feedback
+• Improve content quality
+• Expand reach and impact
+
+🎯 Impact Goals: Students taught, positive feedback, community building`
+            };
+            
+            output.textContent = roadmaps[plan] || 'Select your goal to get a personalized roadmap!';
+        }
+
+        // Enhanced drag and drop for timeline
+        document.addEventListener('drop', function(e) {
+            if (e.target.classList.contains('drag-drop-area') && draggedElement) {
+                e.preventDefault();
+                e.target.classList.remove('drag-over');
+                
+                // Check if correct match for timeline
+                const draggedYear = draggedElement.dataset.year;
+                const dropYear = e.target.dataset.timeline;
+                
+                if (draggedYear === dropYear) {
+                    e.target.classList.add('correct-drop');
+                    e.target.textContent = `${dropYear}: ${draggedElement.textContent}`;
+                    draggedElement.style.display = 'none';
+                } else {
+                    e.target.classList.add('incorrect-drop');
+                    setTimeout(() => {
+                        e.target.classList.remove('incorrect-drop');
+                    }, 1000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

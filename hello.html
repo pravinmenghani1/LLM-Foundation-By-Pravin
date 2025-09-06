@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LLM & NLP Essentials: Interactive Guide</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #edf2fa; color: #232839; margin: 0; }
+        .carousel { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+        .slide { display: none; flex-direction: column; justify-content: center; align-items: center; height: 100vh; width: 100vw; box-sizing: border-box; padding:50px 25px;}
+        .slide.active { display: flex; }
+        h1, h2 { color: #3469d3; }
+        .important { background: #f0f5ff; border-left: 6px solid #3469d3; margin: 20px 0; padding: 10px;}
+        .quiz { background: #e8ffe0; margin: 18px 0; padding: 1em 2em; border-radius: 16px; border: 2px solid #a7e2a3;}
+        ul.bullets { font-size: 1.15em; list-style-type: disc; margin-left: 32px;}
+        .img-content { display:flex; align-items:center; justify-content:center;}
+        .img-placeholder, .img-real { border-radius: 15px; border: 2px solid #dadfe6; margin:0 16px;}
+        .img-placeholder { width: 180px; height: 120px; background: #dbe6f5; display:inline-block; }
+        .img-real { height:120px; }
+        .icon { font-size: 2em; margin-right: 10px; color: #3469d3;}
+        .interactive { color: #255fbf; text-decoration: underline; cursor: pointer; }
+        .modal { display:none; position:fixed; top:0;left:0;width:100vw;height:100vh;background:rgba(10,30,70,0.53); align-items:center; justify-content:center; z-index:999; }
+        .modal-content { background: #fff; padding:32px;border-radius:20px;max-width: 92vw;position:relative;}
+        .close { position: absolute; right:18px; top:10px; cursor:pointer; font-size:1.5em; color: #333;}
+        /* Carousel arrows */
+        .arrow { font-size:2.5em; position:fixed; top:46%; z-index:1001; background:rgba(255,255,255,0.88); border-radius:50%; box-shadow:0 2px 8px #b5cee8;}
+        .arrow.left { left:15px; }
+        .arrow.right { right:15px; }
+        @media (max-width:700px) {
+            .slide { padding: 30px 4vw; }
+            .img-real {height:66px;}
+            .quiz {padding: 1em;}
+        }
+    </style>
+    <script>
+        let currentSlide = 0;
+        function showSlide(idx) {
+            let slides = document.getElementsByClassName('slide');
+            if(idx >= slides.length) idx = 0;
+            if(idx < 0) idx = slides.length - 1;
+            currentSlide = idx;
+            for (let s of slides) s.classList.remove('active');
+            slides[idx].classList.add('active');
+        }
+        function nextSlide() { showSlide(currentSlide+1); }
+        function prevSlide() { showSlide(currentSlide-1); }
+        function showModal(id) { event.stopPropagation(); document.getElementById(id).style.display = "flex"; }
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+        window.onload = function() { showSlide(currentSlide); }
+        window.onclick = function(event) {
+          document.querySelectorAll('.modal').forEach(modal => {
+            if(event.target === modal) modal.style.display = 'none';
+          });
+        }
+    </script>
+</head>
+<body>
+<div class="carousel">
+    <span class="arrow left" onclick="prevSlide()"><i class="fas fa-arrow-left"></i></span>
+    <span class="arrow right" onclick="nextSlide()"><i class="fas fa-arrow-right"></i></span>
+    <!-- Slide 1 -->
+    <div class="slide active">
+        <div class="img-content">
+            <i class="fas fa-language icon"></i>
+            <h1> NLP & LLMs Essentials</h1>
+        </div>
+        <p>
+            <span class="important">NLP</span> enables computers to process and generate human language.<br>
+             <span class="important interactive" onclick="showModal('llm-modal')">LLMs</span>
+            revolutionized language-based AI.
+        </p>
+        <div class="img-content">
+            <img class="img-real" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Natural_language_processing_diagram.png/320px-Natural_language_processing_diagram.png" alt="NLP" />
+        </div>
+        <div id="llm-modal" class="modal" onclick="closeModal('llm-modal')"><div class="modal-content">
+            <span class="close" onclick="closeModal('llm-modal')">&times;</span>
+            <h2><i class="fa-solid fa-robot"></i> What are LLMs?</h2>
+            <ul>
+                <li>Trained on huge data, millions-billions of parameters.</li>
+                <li>Perform summarization, Q&A, sentiment, translation, and more.</li>
+                <li>Transfer-learned: One model, many tasks.</li>
+            </ul>
+        </div></div>
+    </div>
+    <!-- Slide 2 -->
+    <div class="slide">
+        <h2><i class="fas fa-tasks icon"></i> Core NLP Tasks</h2>
+        <ul class="bullets">
+            <li>Sentiment analysis, spam detection, grammar checking <span class="interactive" onclick="showModal('sentiment-modal')">[More]</span></li>
+            <li>Named entity recognition (NER), POS tagging</li>
+            <li>Text generation, summarization, translation</li>
+            <li>Question answering (Q&A) from context</li>
+        </ul>
+        <div class="img-content">
+            <img class="img-real" src="https://upload.wikimedia.org/wikipedia/commons/2/2b/Sentiment-Analysis-Diagram.png" alt="Sentiment Analysis Example"/>
+        </div>
+        <div id="sentiment-modal" class="modal" onclick="closeModal('sentiment-modal')">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('sentiment-modal')">&times;</span>
+                <b>Sentiment Example:</b>
+                <br>Input: "I loved this course!"<br>Output: <span class="important">POSITIVE</span>
+                <img class="img-real" src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Emoji-icon-positive.png" height="60" style="vertical-align:middle;">
+            </div>
+        </div>
+    </div>
+    <!-- Slide 3 -->
+    <div class="slide">
+        <h2><i class="fas fa-microchip icon"></i> Transformer Architectures</h2>
+        <ul class="bullets">
+            <li>Encoder-only (BERT): Analysis, NER, classification</li>
+            <li>Decoder-only (GPT): Text generation, chatbots</li>
+            <li>Encoder-decoder (T5, BART): Summarization, translation</li>
+        </ul>
+        <div class="img-content">
+            <img class="img-real" src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformer-attention.gif" alt="Attention Mechanism" />
+        </div>
+        <p class="interactive" onclick="showModal('attention-modal')">What makes Transformers special?</p>
+        <div id="attention-modal" class="modal" onclick="closeModal('attention-modal')"><div class="modal-content">
+            <span class="close" onclick="closeModal('attention-modal')">&times;</span>
+            <b>Attention</b> focuses computation on key context words—enabling models to relate words over long text.
+        </div></div>
+    </div>
+    <!-- Slide 4 -->
+    <div class="slide">
+        <h2><i class="fas fa-play icon"></i> Application Highlights</h2>
+        <ul class="bullets">
+            <li>Sentiment, zero-shot, Q&A, text/image/audio understanding</li>
+            <li>Mask filling, summarization, translation</li>
+            <li>Combining multiple sources and modalities</li>
+        </ul>
+        <div class="img-content">
+            <img class="img-real" src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Hugging_Face_logo.svg" alt="Hugging Face logo"/>
+        </div>
+        <div class="quiz">
+            <b>Mini Quiz:</b> Which model would you use for text summarization?<br>
+            <input type="radio" name="quiz1"> Encoder-only<br>
+            <input type="radio" name="quiz1" checked> Encoder-decoder<br>
+            <input type="radio" name="quiz1"> Decoder-only<br>
+        </div>
+    </div>
+    <!-- Slide 5 -->
+    <div class="slide">
+        <h2><i class="fas fa-exclamation-triangle icon"></i> Limits & Bias</h2>
+        <ul class="bullets">
+            <li>LLMs can <span class="important">hallucinate</span>: they sometimes generate incorrect facts.</li>
+            <li>Social, cultural, and dataset biases can be present.</li>
+            <li>Context window and computation cost limit practical use.</li>
+        </ul>
+        <div class="img-content">
+            <img class="img-real" src="https://cdn.pixabay.com/photo/2017/09/26/13/28/warning-2785121_1280.png" alt="Warning Bias"/>
+        </div>
+    </div>
+    <!-- Slide 6 -->
+    <div class="slide">
+        <h2><i class="fas fa-lightbulb icon"></i> Key Takeaways</h2>
+        <ul class="bullets">
+            <li>LLMs = Flexible, general, but require careful evaluation</li>
+            <li>Pick the architecture that matches the task</li>
+            <li>Transfer learning + fine-tuning = modern NLP power</li>
+        </ul>
+        <div class="quiz">
+            <b>Quick Recap Quiz:</b><br>
+            True or False: LLMs require labels for pretraining.<br>
+            <input type="radio" name="quiz2"> True<br>
+            <input type="radio" name="quiz2" checked> False<br>
+        </div>
+        <div class="img-content">
+            <img class="img-real" src="https://cdn.pixabay.com/photo/2014/04/03/10/32/checklist-312317_1280.png" alt="Checklist"/>
+        </div>
+    </div>
+</div>
+</body>
+</html>

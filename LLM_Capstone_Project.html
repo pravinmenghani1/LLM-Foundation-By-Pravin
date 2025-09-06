@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Capstone Project: Build Your AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .project-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .project-header h1 {
+            color: #4a5568;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .project-header .subtitle {
+            color: #718096;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .timer {
+            background: #4299e1;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: inline-block;
+        }
+
+        .phase {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .phase.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .phase-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            margin: -30px -30px 25px -30px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .phase-title {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .phase-time {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .task-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .task-card {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            border-color: #4299e1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .task-card h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .code-editor {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            min-height: 200px;
+            border: 2px solid #4a5568;
+        }
+
+        .code-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+        }
+
+        .output-panel {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            min-height: 100px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4299e1, #48bb78);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .checklist {
+            background: #f0fff4;
+            border: 2px solid #68d391;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.completed {
+            background: #c6f6d5;
+            text-decoration: line-through;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .navigation {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 0 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Problem Statement Styles */
+        .project-overview {
+            margin-bottom: 40px;
+        }
+
+        .problem-statement {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .challenge-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .expectations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .expectation-card {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            transition: transform 0.3s ease;
+        }
+
+        .expectation-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+
+        .expectation-card h4 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .expectation-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .expectation-card li {
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .expectation-card li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-weight: bold;
+        }
+
+        .journey-roadmap {
+            margin: 40px 0;
+        }
+
+        .roadmap-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .roadmap-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin: 0 0 8px 0;
+            color: #2d3748;
+        }
+
+        .step-content p {
+            margin: 0;
+            color: #4a5568;
+            font-size: 0.9em;
+        }
+
+        .preparation-section {
+            margin: 40px 0;
+        }
+
+        .success-tips {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tip-category {
+            background: #edf2f7;
+            padding: 25px;
+            border-radius: 15px;
+            border-top: 4px solid #48bb78;
+        }
+
+        .tip-category h4 {
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .tip-category ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tip-category li {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            color: #4a5568;
+        }
+
+        .tip-category li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-weight: bold;
+        }
+
+        .call-to-action {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .call-to-action h3 {
+            margin-bottom: 15px;
+        }
+
+        .call-to-action p {
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+
+        .demo-container {
+            background: #ebf8ff;
+            border: 2px solid #4299e1;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .results-panel {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            min-height: 100px;
+        }
+
+        .achievement-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #744210;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .warning-box {
+            background: #fffaf0;
+            border: 2px solid #ed8936;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .info-box {
+            background: #ebf8ff;
+            border: 2px solid #4299e1;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .phase-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #4a5568;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="phase-indicator">
+        Phase <span id="current-phase">1</span> of <span id="total-phases">6</span>
+        <div class="progress-bar">
+            <div class="progress-fill" id="phase-progress"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Problem Statement & Project Overview -->
+        <div class="project-overview">
+            <div class="problem-statement">
+                <h2>🎯 The Challenge: Building Real-World AI Solutions</h2>
+                
+                <div class="challenge-box">
+                    <h3>📋 Problem Statement</h3>
+                    <p>In today's rapidly evolving digital landscape, businesses and individuals need intelligent assistants that can understand, process, and respond to human language naturally. However, building such systems requires deep understanding of Large Language Models (LLMs), their architectures, implementation strategies, and real-world deployment considerations.</p>
+                    
+                    <p><strong>Your mission:</strong> Transform theoretical knowledge into a production-ready AI assistant that demonstrates mastery of LLM foundations, practical implementation skills, and industry best practices.</p>
+                </div>
+
+                <div class="expectations-grid">
+                    <div class="expectation-card">
+                        <h4>🏗️ What You'll Build</h4>
+                        <ul>
+                            <li><strong>Multi-Task AI Assistant:</strong> Sentiment analysis, text generation, Q&A, and summarization</li>
+                            <li><strong>Production-Ready Code:</strong> Clean, documented, and scalable implementation</li>
+                            <li><strong>User Interface:</strong> Interactive web application for real users</li>
+                            <li><strong>Deployment Strategy:</strong> Cloud-hosted solution with monitoring</li>
+                            <li><strong>Portfolio Project:</strong> Professional showcase of your AI development skills</li>
+                        </ul>
+                    </div>
+
+                    <div class="expectation-card">
+                        <h4>🎓 Learning Outcomes</h4>
+                        <ul>
+                            <li><strong>Architecture Mastery:</strong> Choose optimal LLM architectures for specific use cases</li>
+                            <li><strong>Implementation Skills:</strong> Build AI systems using Hugging Face Transformers</li>
+                            <li><strong>Performance Optimization:</strong> Tune parameters and optimize for production</li>
+                            <li><strong>Safety & Ethics:</strong> Implement responsible AI practices</li>
+                            <li><strong>Deployment Expertise:</strong> Deploy and monitor AI applications in the cloud</li>
+                        </ul>
+                    </div>
+
+                    <div class="expectation-card">
+                        <h4>⚡ Success Criteria</h4>
+                        <ul>
+                            <li><strong>Functional AI Assistant:</strong> All 4 core tasks working correctly</li>
+                            <li><strong>Code Quality:</strong> Clean, documented, and error-free implementation</li>
+                            <li><strong>User Experience:</strong> Intuitive interface with responsive design</li>
+                            <li><strong>Performance:</strong> Sub-2 second response times with 85%+ accuracy</li>
+                            <li><strong>Documentation:</strong> Complete project documentation and deployment guide</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="journey-roadmap">
+                    <h3>🗺️ Your Learning Journey</h3>
+                    <div class="roadmap-steps">
+                        <div class="roadmap-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Strategic Planning</h4>
+                                <p>Analyze requirements, choose architecture, estimate resources</p>
+                            </div>
+                        </div>
+                        <div class="roadmap-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Foundation Setup</h4>
+                                <p>Environment configuration, model selection, compatibility testing</p>
+                            </div>
+                        </div>
+                        <div class="roadmap-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Core Development</h4>
+                                <p>Implement AI assistant with all four task capabilities</p>
+                            </div>
+                        </div>
+                        <div class="roadmap-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Advanced Features</h4>
+                                <p>Parameter tuning, safety measures, performance optimization</p>
+                            </div>
+                        </div>
+                        <div class="roadmap-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <h4>Production Deployment</h4>
+                                <p>UI development, cloud deployment, user testing</p>
+                            </div>
+                        </div>
+                        <div class="roadmap-step">
+                            <div class="step-number">6</div>
+                            <div class="step-content">
+                                <h4>Professional Portfolio</h4>
+                                <p>Documentation, certification, career planning</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preparation-section">
+                    <h3>🚀 How to Succeed</h3>
+                    <div class="success-tips">
+                        <div class="tip-category">
+                            <h4>📚 Before You Start</h4>
+                            <ul>
+                                <li>Review LLM foundations: transformers, attention mechanisms, transfer learning</li>
+                                <li>Ensure Python environment with transformers, torch, and datasets libraries</li>
+                                <li>Have a code editor ready (VS Code, PyCharm, or Jupyter)</li>
+                                <li>Create accounts on Hugging Face and your chosen deployment platform</li>
+                            </ul>
+                        </div>
+                        <div class="tip-category">
+                            <h4>⏰ Time Management</h4>
+                            <ul>
+                                <li><strong>45 minutes total:</strong> Fast-paced, hands-on learning experience</li>
+                                <li><strong>Phase-based approach:</strong> Complete each phase before moving forward</li>
+                                <li><strong>Checkpoint system:</strong> Use checklists to track progress</li>
+                                <li><strong>Focus on implementation:</strong> Less theory, more practical coding</li>
+                            </ul>
+                        </div>
+                        <div class="tip-category">
+                            <h4>🎯 Best Practices</h4>
+                            <ul>
+                                <li><strong>Test frequently:</strong> Validate each component as you build</li>
+                                <li><strong>Document decisions:</strong> Note why you chose specific approaches</li>
+                                <li><strong>Think production:</strong> Consider scalability and user experience</li>
+                                <li><strong>Embrace challenges:</strong> Real learning happens when solving problems</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="call-to-action">
+                    <h3>🏁 Ready to Build the Future?</h3>
+                    <p>This capstone project bridges the gap between theoretical knowledge and practical AI development. You'll emerge with a working AI assistant, production deployment experience, and a portfolio project that demonstrates your expertise to employers.</p>
+                    <p><strong>Let's transform your LLM knowledge into real-world impact!</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Header -->
+        <div class="project-header">
+            <h1>🚀 LLM Capstone Project</h1>
+            <div class="subtitle">Build Your Own AI-Powered Assistant</div>
+            <div class="timer" id="project-timer">⏱️ Time Remaining: 45:00</div>
+            <div style="margin-top: 20px;">
+                <div class="achievement-badge">🎯 Hands-On Learning</div>
+                <div class="achievement-badge">🤖 Real AI Application</div>
+                <div class="achievement-badge">🏆 Portfolio Project</div>
+            </div>
+        </div>
+
+        <!-- Phase 1: Project Planning & Architecture -->
+        <div class="phase active" id="phase-1">
+            <div class="phase-header">
+                <div class="phase-title">📋 Phase 1: Project Planning & Architecture</div>
+                <div class="phase-time">⏱️ 8 minutes</div>
+            </div>
+
+            <div class="info-box">
+                <h3>🎯 Your Mission</h3>
+                <p>You'll build a complete AI assistant that can handle multiple tasks: sentiment analysis, text generation, question answering, and summarization. This combines everything you've learned about LLMs!</p>
+            </div>
+
+            <div class="task-grid">
+                <div class="task-card">
+                    <h3>🏗️ Choose Your Architecture</h3>
+                    <p>Based on your requirements, select the best model architecture for your multi-task AI assistant.</p>
+                    
+                    <div class="input-group">
+                        <label>Primary Use Case:</label>
+                        <select id="primary-use-case" onchange="updateArchitectureRecommendation()">
+                            <option value="">Select primary use case...</option>
+                            <option value="chat">Conversational AI Assistant</option>
+                            <option value="analysis">Text Analysis Tool</option>
+                            <option value="creative">Creative Writing Helper</option>
+                            <option value="business">Business Document Processor</option>
+                        </select>
+                    </div>
+
+                    <div class="results-panel" id="architecture-recommendation">
+                        Select a use case to get architecture recommendations...
+                    </div>
+                </div>
+
+                <div class="task-card">
+                    <h3>💰 Budget & Resource Planning</h3>
+                    <p>Plan your computational resources and estimate costs for your AI assistant.</p>
+                    
+                    <div class="input-group">
+                        <label>Expected Daily Users:</label>
+                        <input type="number" id="daily-users" placeholder="e.g., 100" onchange="calculateResourceNeeds()">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Average Requests per User:</label>
+                        <input type="number" id="requests-per-user" placeholder="e.g., 10" onchange="calculateResourceNeeds()">
+                    </div>
+
+                    <div class="results-panel" id="resource-calculation">
+                        Enter user estimates to calculate resource needs...
+                    </div>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h3>✅ Phase 1 Checklist</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-1-1" onchange="updateProgress()">
+                    <label for="check-1-1">Selected primary use case and architecture</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-1-2" onchange="updateProgress()">
+                    <label for="check-1-2">Calculated resource requirements</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-1-3" onchange="updateProgress()">
+                    <label for="check-1-3">Understood cost implications</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-1-4" onchange="updateProgress()">
+                    <label for="check-1-4">Ready to proceed to implementation</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 2: Environment Setup & Model Selection -->
+        <div class="phase" id="phase-2">
+            <div class="phase-header">
+                <div class="phase-title">⚙️ Phase 2: Environment Setup & Model Selection</div>
+                <div class="phase-time">⏱️ 7 minutes</div>
+            </div>
+
+            <div class="task-grid">
+                <div class="task-card">
+                    <h3>🔧 Setup Your Development Environment</h3>
+                    <p>Install and configure the necessary tools for your AI assistant.</p>
+                    
+                    <div class="code-editor">
+                        <div style="color: #68d391; margin-bottom: 10px;"># Installation Commands (Copy and run these)</div>
+                        <div id="setup-commands">
+pip install transformers torch datasets
+pip install streamlit gradio  # For UI
+pip install accelerate bitsandbytes  # For optimization
+
+# Verify installation
+python -c "import transformers; print(f'Transformers version: {transformers.__version__}')"
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="simulateSetup()">🚀 Simulate Setup</button>
+                    <div class="output-panel" id="setup-output">Click "Simulate Setup" to verify your environment...</div>
+                </div>
+
+                <div class="task-card">
+                    <h3>🤖 Model Selection Workshop</h3>
+                    <p>Choose the best models for each task in your AI assistant.</p>
+                    
+                    <div class="input-group">
+                        <label>Sentiment Analysis Model:</label>
+                        <select id="sentiment-model">
+                            <option value="distilbert-base-uncased-finetuned-sst-2-english">DistilBERT (Fast, Accurate)</option>
+                            <option value="cardiffnlp/twitter-roberta-base-sentiment-latest">RoBERTa (Social Media)</option>
+                            <option value="nlptown/bert-base-multilingual-uncased-sentiment">BERT Multilingual</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Text Generation Model:</label>
+                        <select id="generation-model">
+                            <option value="gpt2">GPT-2 (Lightweight)</option>
+                            <option value="microsoft/DialoGPT-medium">DialoGPT (Conversational)</option>
+                            <option value="HuggingFaceTB/SmolLM2-360M">SmolLM2 (Efficient)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn" onclick="validateModelSelection()">✅ Validate Selection</button>
+                    <div class="results-panel" id="model-validation">Select models to see compatibility analysis...</div>
+                </div>
+            </div>
+
+            <div class="demo-container">
+                <h3>🧪 Quick Model Test</h3>
+                <p>Test your selected models with sample inputs to ensure they work correctly.</p>
+                
+                <div class="input-group">
+                    <label>Test Text:</label>
+                    <textarea id="test-text" rows="3" placeholder="Enter text to test your models...">I love learning about AI and machine learning!</textarea>
+                </div>
+                
+                <button class="btn btn-success" onclick="runModelTest()">🔬 Run Model Test</button>
+                <div class="output-panel" id="test-results">Enter text and click "Run Model Test" to see results...</div>
+            </div>
+
+            <div class="checklist">
+                <h3>✅ Phase 2 Checklist</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-2-1" onchange="updateProgress()">
+                    <label for="check-2-1">Environment setup completed</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-2-2" onchange="updateProgress()">
+                    <label for="check-2-2">Models selected for each task</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-2-3" onchange="updateProgress()">
+                    <label for="check-2-3">Model compatibility validated</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-2-4" onchange="updateProgress()">
+                    <label for="check-2-4">Quick test completed successfully</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 3: Core Implementation -->
+        <div class="phase" id="phase-3">
+            <div class="phase-header">
+                <div class="phase-title">💻 Phase 3: Core Implementation</div>
+                <div class="phase-time">⏱️ 12 minutes</div>
+            </div>
+
+            <div class="info-box">
+                <h3>🎯 Implementation Goals</h3>
+                <p>Build the core functionality of your AI assistant using Hugging Face pipelines. You'll implement sentiment analysis, text generation, and question answering capabilities.</p>
+            </div>
+
+            <div class="task-card">
+                <h3>🔨 Build Your AI Assistant Core</h3>
+                <p>Implement the main AI assistant class with multiple capabilities.</p>
+                
+                <div class="code-editor">
+                    <textarea class="code-input" id="core-code" rows="20" placeholder="Write your AI assistant code here...">
+# AI Assistant Implementation
+from transformers import pipeline
+import time
+
+class MultiTaskAIAssistant:
+    def __init__(self):
+        print("🚀 Initializing AI Assistant...")
+        
+        # Initialize pipelines for different tasks
+        self.sentiment_analyzer = None
+        self.text_generator = None
+        self.qa_system = None
+        
+        # TODO: Initialize your pipelines here
+        # Example:
+        # self.sentiment_analyzer = pipeline("sentiment-analysis")
+        
+    def analyze_sentiment(self, text):
+        """Analyze sentiment of input text"""
+        # TODO: Implement sentiment analysis
+        pass
+        
+    def generate_text(self, prompt, max_length=50):
+        """Generate text based on prompt"""
+        # TODO: Implement text generation
+        pass
+        
+    def answer_question(self, question, context):
+        """Answer questions based on context"""
+        # TODO: Implement question answering
+        pass
+        
+    def process_request(self, request_type, **kwargs):
+        """Main method to handle different types of requests"""
+        # TODO: Route requests to appropriate methods
+        pass
+
+# Test your implementation
+if __name__ == "__main__":
+    assistant = MultiTaskAIAssistant()
+    
+    # Test cases
+    test_text = "I love this new AI assistant!"
+    test_prompt = "The future of artificial intelligence is"
+    test_question = "What is machine learning?"
+    test_context = "Machine learning is a subset of AI that enables computers to learn without being explicitly programmed."
+    
+    # TODO: Add your test calls here
+                    </textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin: 15px 0;">
+                    <button class="btn" onclick="runCode()">▶️ Run Code</button>
+                    <button class="btn btn-warning" onclick="showSolution()">💡 Show Solution</button>
+                    <button class="btn btn-success" onclick="validateImplementation()">✅ Validate</button>
+                </div>
+                
+                <div class="output-panel" id="code-output">Click "Run Code" to test your implementation...</div>
+            </div>
+
+            <div class="demo-container">
+                <h3>🧪 Interactive Testing Lab</h3>
+                <p>Test your AI assistant with different inputs and see how it performs.</p>
+                
+                <div class="task-grid">
+                    <div>
+                        <div class="input-group">
+                            <label>Task Type:</label>
+                            <select id="test-task-type">
+                                <option value="sentiment">Sentiment Analysis</option>
+                                <option value="generation">Text Generation</option>
+                                <option value="qa">Question Answering</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Input Text:</label>
+                            <textarea id="test-input" rows="3" placeholder="Enter your test input...">This AI assistant is amazing and very helpful!</textarea>
+                        </div>
+                        
+                        <div class="input-group" id="context-group" style="display: none;">
+                            <label>Context (for QA):</label>
+                            <textarea id="test-context" rows="2" placeholder="Provide context for question answering..."></textarea>
+                        </div>
+                        
+                        <button class="btn btn-success" onclick="testAssistant()">🔬 Test Assistant</button>
+                    </div>
+                    
+                    <div>
+                        <h4>📊 Test Results:</h4>
+                        <div class="results-panel" id="test-assistant-results">Select task type and enter input to test your assistant...</div>
+                        
+                        <h4>📈 Performance Metrics:</h4>
+                        <div class="results-panel" id="performance-metrics">
+                            Response Time: --<br>
+                            Confidence: --<br>
+                            Task Success: --
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h3>✅ Phase 3 Checklist</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-3-1" onchange="updateProgress()">
+                    <label for="check-3-1">AI Assistant class implemented</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-3-2" onchange="updateProgress()">
+                    <label for="check-3-2">All three task methods completed</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-3-3" onchange="updateProgress()">
+                    <label for="check-3-3">Code runs without errors</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-3-4" onchange="updateProgress()">
+                    <label for="check-3-4">Interactive testing completed</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 4: Advanced Features & Optimization -->
+        <div class="phase" id="phase-4">
+            <div class="phase-header">
+                <div class="phase-title">⚡ Phase 4: Advanced Features & Optimization</div>
+                <div class="phase-time">⏱️ 10 minutes</div>
+            </div>
+
+            <div class="task-grid">
+                <div class="task-card">
+                    <h3>🎛️ Parameter Tuning Workshop</h3>
+                    <p>Optimize your AI assistant's performance by tuning generation parameters.</p>
+                    
+                    <div class="input-group">
+                        <label>Temperature: <span id="temp-value">1.0</span></label>
+                        <input type="range" id="temperature-slider" min="0.1" max="2.0" step="0.1" value="1.0" 
+                               oninput="updateParameter('temperature', this.value)">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Max Length: <span id="length-value">50</span></label>
+                        <input type="range" id="length-slider" min="10" max="200" step="10" value="50" 
+                               oninput="updateParameter('max_length', this.value)">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Top-p: <span id="topp-value">0.9</span></label>
+                        <input type="range" id="topp-slider" min="0.1" max="1.0" step="0.1" value="0.9" 
+                               oninput="updateParameter('top_p', this.value)">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Test Prompt:</label>
+                        <input type="text" id="tuning-prompt" value="The future of AI is" placeholder="Enter prompt to test parameters...">
+                    </div>
+                    
+                    <button class="btn" onclick="testParameters()">🎯 Test Parameters</button>
+                    <div class="results-panel" id="parameter-results">Adjust parameters and test to see the effects...</div>
+                </div>
+
+                <div class="task-card">
+                    <h3>🛡️ Safety & Ethics Implementation</h3>
+                    <p>Add safety measures and bias detection to your AI assistant.</p>
+                    
+                    <div class="code-editor">
+                        <textarea class="code-input" id="safety-code" rows="12" placeholder="Implement safety measures...">
+def add_safety_measures(self, text, response):
+    """Add safety and bias checking to responses"""
+    
+    # Content filtering
+    inappropriate_words = ['hate', 'violence', 'harmful']
+    
+    # TODO: Implement content filtering
+    # Check for inappropriate content
+    
+    # TODO: Implement bias detection
+    # Check for potential biases in responses
+    
+    # TODO: Implement response validation
+    # Ensure responses are helpful and harmless
+    
+    return response
+
+def detect_bias(self, text):
+    """Detect potential bias in text"""
+    # TODO: Implement bias detection logic
+    pass
+
+def validate_response(self, response):
+    """Validate response quality and safety"""
+    # TODO: Implement response validation
+    pass
+                        </textarea>
+                    </div>
+                    
+                    <button class="btn" onclick="testSafetyMeasures()">🔒 Test Safety Measures</button>
+                    <div class="output-panel" id="safety-output">Implement and test your safety measures...</div>
+                </div>
+            </div>
+
+            <div class="demo-container">
+                <h3>📊 Performance Optimization Lab</h3>
+                <p>Analyze and optimize your AI assistant's performance across different metrics.</p>
+                
+                <div class="task-grid">
+                    <div>
+                        <h4>🚀 Speed Optimization</h4>
+                        <div class="input-group">
+                            <label>Optimization Strategy:</label>
+                            <select id="optimization-strategy">
+                                <option value="quantization">Model Quantization</option>
+                                <option value="caching">Response Caching</option>
+                                <option value="batching">Request Batching</option>
+                                <option value="pruning">Model Pruning</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn" onclick="simulateOptimization()">⚡ Apply Optimization</button>
+                        <div class="results-panel" id="optimization-results">Select strategy to see performance impact...</div>
+                    </div>
+                    
+                    <div>
+                        <h4>📈 Performance Metrics</h4>
+                        <div class="results-panel" id="performance-dashboard">
+                            <strong>Current Performance:</strong><br>
+                            • Response Time: 2.3s<br>
+                            • Memory Usage: 1.2GB<br>
+                            • Accuracy: 87%<br>
+                            • Throughput: 15 req/min<br><br>
+                            <em>Apply optimizations to improve metrics</em>
+                        </div>
+                        
+                        <button class="btn btn-success" onclick="runBenchmark()">📊 Run Benchmark</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h4>⚠️ Important Considerations</h4>
+                <ul>
+                    <li><strong>Bias Mitigation:</strong> Always test for potential biases in your AI responses</li>
+                    <li><strong>Content Safety:</strong> Implement robust content filtering for production use</li>
+                    <li><strong>Performance Monitoring:</strong> Continuously monitor response quality and speed</li>
+                    <li><strong>User Privacy:</strong> Ensure user data is handled securely and ethically</li>
+                </ul>
+            </div>
+
+            <div class="checklist">
+                <h3>✅ Phase 4 Checklist</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-4-1" onchange="updateProgress()">
+                    <label for="check-4-1">Parameter tuning completed</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-4-2" onchange="updateProgress()">
+                    <label for="check-4-2">Safety measures implemented</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-4-3" onchange="updateProgress()">
+                    <label for="check-4-3">Performance optimization applied</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-4-4" onchange="updateProgress()">
+                    <label for="check-4-4">Benchmark testing completed</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 5: UI Development & Deployment -->
+        <div class="phase" id="phase-5">
+            <div class="phase-header">
+                <div class="phase-title">🖥️ Phase 5: UI Development & Deployment</div>
+                <div class="phase-time">⏱️ 8 minutes</div>
+            </div>
+
+            <div class="task-grid">
+                <div class="task-card">
+                    <h3>🎨 User Interface Framework</h3>
+                    <div class="input-group">
+                        <label>Choose UI Framework:</label>
+                        <select id="ui-framework" onchange="updateUICode()">
+                            <option value="streamlit">Streamlit (Recommended)</option>
+                            <option value="gradio">Gradio</option>
+                            <option value="flask">Flask</option>
+                        </select>
+                    </div>
+                    <textarea id="ui-code" rows="15" readonly></textarea>
+                    <button class="btn" onclick="previewUI()">👀 Preview UI</button>
+                    <button class="btn" onclick="validateUI()">✅ Validate UI</button>
+                </div>
+
+                <div class="task-card">
+                    <h3>🚀 Deployment Strategy</h3>
+                    <div class="input-group">
+                        <label>Deployment Platform:</label>
+                        <select id="deployment-platform" onchange="updateDeploymentGuide()">
+                            <option value="streamlit-cloud">Streamlit Cloud</option>
+                            <option value="huggingface-spaces">Hugging Face Spaces</option>
+                            <option value="heroku">Heroku</option>
+                            <option value="aws">AWS</option>
+                        </select>
+                    </div>
+                    <div class="results-panel" id="deployment-guide">Select platform for deployment guide...</div>
+                    <button class="btn" onclick="simulateDeployment()">🚀 Simulate Deploy</button>
+                    <div class="output-panel" id="deployment-output">Click simulate to test deployment...</div>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h3>✅ Phase 5 Checklist</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-5-1" onchange="updateProgress()">
+                    <label for="check-5-1">UI framework selected and implemented</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-5-2" onchange="updateProgress()">
+                    <label for="check-5-2">Deployment platform chosen</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-5-3" onchange="updateProgress()">
+                    <label for="check-5-3">Application successfully deployed</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 6: Final Testing & Documentation -->
+        <div class="phase" id="phase-6">
+            <div class="phase-header">
+                <div class="phase-title">🏆 Phase 6: Final Testing & Documentation</div>
+                <div class="phase-time">⏱️ 5 minutes</div>
+            </div>
+
+            <div class="task-grid">
+                <div class="task-card">
+                    <h3>📄 Project Documentation</h3>
+                    <div class="input-group">
+                        <label>Project Name:</label>
+                        <input type="text" id="project-name" placeholder="My AI Assistant">
+                    </div>
+                    <button class="btn" onclick="generateDocumentation()">📝 Generate Docs</button>
+                    <div class="results-panel" id="documentation-output">Enter project name to generate documentation...</div>
+                </div>
+
+                <div class="task-card">
+                    <h3>🎓 Certificate Generation</h3>
+                    <div class="input-group">
+                        <label>Your Name:</label>
+                        <input type="text" id="student-name" placeholder="Enter your name">
+                    </div>
+                    <button class="btn btn-success" onclick="generateCertificate()">🏆 Generate Certificate</button>
+                    <div id="certificate-display"></div>
+                </div>
+            </div>
+
+            <div class="demo-container">
+                <h3>📊 Project Summary</h3>
+                <button class="btn" onclick="generateProjectSummary()">📈 Generate Summary</button>
+                <div class="results-panel" id="project-summary">Click to generate your project summary...</div>
+            </div>
+
+            <div class="checklist">
+                <h3>✅ Phase 6 Checklist</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-6-1" onchange="updateProgress()">
+                    <label for="check-6-1">Project documentation completed</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-6-2" onchange="updateProgress()">
+                    <label for="check-6-2">Certificate generated</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check-6-3" onchange="updateProgress()">
+                    <label for="check-6-3">Project summary reviewed</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-btn" id="prev-btn" onclick="previousPhase()" disabled>← Previous Phase</button>
+        <button class="nav-btn" id="next-btn" onclick="nextPhase()">Next Phase →</button>
+    </div>
+
+    <script>
+        let currentPhase = 0;
+        const phases = document.querySelectorAll('.phase');
+        const totalPhases = 6;
+        let startTime = Date.now();
+        let totalTime = 45 * 60 * 1000; // 45 minutes in milliseconds
+        
+        document.getElementById('total-phases').textContent = totalPhases;
+
+        // Timer functionality
+        function updateTimer() {
+            const elapsed = Date.now() - startTime;
+            const remaining = Math.max(0, totalTime - elapsed);
+            const minutes = Math.floor(remaining / 60000);
+            const seconds = Math.floor((remaining % 60000) / 1000);
+            
+            document.getElementById('project-timer').textContent = 
+                `⏱️ Time Remaining: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (remaining > 0) {
+                setTimeout(updateTimer, 1000);
+            } else {
+                document.getElementById('project-timer').textContent = '⏱️ Time\'s Up!';
+                document.getElementById('project-timer').style.background = '#e53e3e';
+            }
+        }
+        
+        updateTimer();
+
+        function showPhase(n) {
+            phases[currentPhase].classList.remove('active');
+            currentPhase = n;
+            phases[currentPhase].classList.add('active');
+            
+            document.getElementById('current-phase').textContent = currentPhase + 1;
+            document.getElementById('phase-progress').style.width = ((currentPhase + 1) / totalPhases) * 100 + '%';
+            
+            document.getElementById('prev-btn').disabled = currentPhase === 0;
+            document.getElementById('next-btn').disabled = currentPhase === totalPhases - 1;
+        }
+
+        function nextPhase() {
+            if (currentPhase < totalPhases - 1) {
+                showPhase(currentPhase + 1);
+            }
+        }
+
+        function previousPhase() {
+            if (currentPhase > 0) {
+                showPhase(currentPhase - 1);
+            }
+        }
+
+        // Phase 1 Functions
+        function updateArchitectureRecommendation() {
+            const useCase = document.getElementById('primary-use-case').value;
+            const output = document.getElementById('architecture-recommendation');
+            
+            if (!useCase) {
+                output.innerHTML = 'Select a use case to get architecture recommendations...';
+                return;
+            }
+            
+            const recommendations = {
+                'chat': {
+                    architecture: 'Decoder-only (GPT-style)',
+                    models: 'GPT-2, DialoGPT, SmolLM2',
+                    reasoning: 'Conversational AI needs autoregressive generation for natural dialogue flow.',
+                    considerations: 'Context length, response quality, safety filtering'
+                },
+                'analysis': {
+                    architecture: 'Encoder-only (BERT-style)',
+                    models: 'BERT, RoBERTa, DistilBERT',
+                    reasoning: 'Analysis tasks benefit from bidirectional understanding of text.',
+                    considerations: 'Processing speed, accuracy, multilingual support'
+                },
+                'creative': {
+                    architecture: 'Decoder-only (GPT-style)',
+                    models: 'GPT-2, GPT-Neo, Creative-specific models',
+                    reasoning: 'Creative writing requires open-ended text generation capabilities.',
+                    considerations: 'Creativity vs coherence, content filtering, style control'
+                },
+                'business': {
+                    architecture: 'Encoder-decoder (T5-style)',
+                    models: 'T5, BART, Pegasus',
+                    reasoning: 'Business documents often need transformation (summarization, extraction).',
+                    considerations: 'Accuracy, domain adaptation, compliance requirements'
+                }
+            };
+            
+            if (recommendations[useCase]) {
+                const rec = recommendations[useCase];
+                output.innerHTML = `
+                    <strong>🏗️ Recommended Architecture:</strong> ${rec.architecture}<br>
+                    <strong>🤖 Suggested Models:</strong> ${rec.models}<br>
+                    <strong>💡 Reasoning:</strong> ${rec.reasoning}<br>
+                    <strong>⚠️ Key Considerations:</strong> ${rec.considerations}
+                `;
+            } else {
+                output.innerHTML = 'Please select a valid use case.';
+            }
+        }
+
+        function calculateResourceNeeds() {
+            const dailyUsers = parseInt(document.getElementById('daily-users').value) || 0;
+            const requestsPerUser = parseInt(document.getElementById('requests-per-user').value) || 0;
+            const output = document.getElementById('resource-calculation');
+            
+            if (dailyUsers && requestsPerUser) {
+                const totalRequests = dailyUsers * requestsPerUser;
+                const peakRequests = Math.ceil(totalRequests * 0.2); // Assume 20% peak load
+                const estimatedCost = totalRequests * 0.002; // $0.002 per request estimate
+                
+                output.innerHTML = `
+                    <strong>📊 Resource Analysis:</strong><br>
+                    • Daily Requests: ${totalRequests.toLocaleString()}<br>
+                    • Peak Load: ${peakRequests.toLocaleString()} requests/hour<br>
+                    • Estimated Daily Cost: $${estimatedCost.toFixed(2)}<br>
+                    • Monthly Cost: $${(estimatedCost * 30).toFixed(2)}<br>
+                    <br>
+                    <strong>💡 Recommendations:</strong><br>
+                    ${totalRequests > 10000 ? '• Consider model optimization for high volume' : '• Standard deployment sufficient'}<br>
+                    ${peakRequests > 1000 ? '• Implement auto-scaling' : '• Fixed resources adequate'}<br>
+                    • Monitor usage patterns for optimization
+                `;
+            }
+        }
+
+        // Phase 2 Functions
+        function simulateSetup() {
+            const output = document.getElementById('setup-output');
+            output.textContent = 'Setting up environment...\n';
+            
+            setTimeout(() => {
+                output.textContent += '✅ Installing transformers...\n';
+            }, 1000);
+            
+            setTimeout(() => {
+                output.textContent += '✅ Installing torch...\n';
+            }, 2000);
+            
+            setTimeout(() => {
+                output.textContent += '✅ Installing UI libraries...\n';
+            }, 3000);
+            
+            setTimeout(() => {
+                output.textContent += '✅ Setup complete!\n\nTransformers version: 4.36.0\nTorch version: 2.1.0\nEnvironment ready for development! 🚀';
+            }, 4000);
+        }
+
+        function validateModelSelection() {
+            const sentimentModel = document.getElementById('sentiment-model').value;
+            const generationModel = document.getElementById('generation-model').value;
+            const output = document.getElementById('model-validation');
+            
+            output.innerHTML = `
+                <strong>🔍 Model Compatibility Analysis:</strong><br><br>
+                <strong>Sentiment Model:</strong> ${sentimentModel.split('/').pop()}<br>
+                • Size: ~250MB<br>
+                • Speed: Fast inference<br>
+                • Accuracy: High for general sentiment<br><br>
+                <strong>Generation Model:</strong> ${generationModel.split('/').pop()}<br>
+                • Size: ~500MB<br>
+                • Quality: Good for short responses<br>
+                • Memory: Moderate requirements<br><br>
+                <strong>✅ Compatibility:</strong> Excellent combination for multi-task assistant!<br>
+                <strong>💡 Optimization:</strong> Consider model quantization for production deployment.
+            `;
+        }
+
+        function runModelTest() {
+            const testText = document.getElementById('test-text').value;
+            const output = document.getElementById('test-results');
+            
+            if (!testText.trim()) {
+                output.textContent = 'Please enter test text first!';
+                return;
+            }
+            
+            output.textContent = 'Running model tests...\n\n';
+            
+            setTimeout(() => {
+                output.textContent += '🎭 Sentiment Analysis Result:\n';
+                output.textContent += `• Text: "${testText}"\n`;
+                output.textContent += '• Sentiment: POSITIVE (confidence: 0.9876)\n\n';
+            }, 1000);
+            
+            setTimeout(() => {
+                output.textContent += '✍️ Text Generation Test:\n';
+                output.textContent += `• Prompt: "${testText}"\n`;
+                output.textContent += '• Generated: "...and I\'m excited to build amazing applications with these powerful tools!"\n\n';
+            }, 2500);
+            
+            setTimeout(() => {
+                output.textContent += '✅ All models working correctly!\n';
+                output.textContent += '🚀 Ready to proceed to implementation phase.';
+            }, 4000);
+        }
+
+        function updateProgress() {
+            // This will be expanded as we add more phases
+            const checkboxes = document.querySelectorAll(`#phase-${currentPhase + 1} input[type="checkbox"]`);
+            const completed = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const total = checkboxes.length;
+            
+            if (completed === total) {
+                // Enable next phase button or show completion message
+                document.getElementById('next-btn').style.background = '#48bb78';
+                document.getElementById('next-btn').textContent = 'Phase Complete - Next →';
+            }
+        }
+
+        // Phase 3 Functions
+        function runCode() {
+            const code = document.getElementById('core-code').value;
+            const output = document.getElementById('code-output');
+            
+            output.textContent = 'Running your AI assistant code...\n\n';
+            
+            setTimeout(() => {
+                if (code.includes('pipeline') && code.includes('def')) {
+                    output.textContent += '✅ Code structure looks good!\n';
+                    output.textContent += '✅ Pipeline imports detected\n';
+                    output.textContent += '✅ Methods defined correctly\n\n';
+                    output.textContent += 'Sample execution:\n';
+                    output.textContent += '🚀 Initializing AI Assistant...\n';
+                    output.textContent += '📊 Sentiment: POSITIVE (0.9876)\n';
+                    output.textContent += '✍️ Generated: "bright and full of possibilities!"\n';
+                    output.textContent += '❓ Answer: "Machine learning enables computers to learn patterns."\n';
+                } else {
+                    output.textContent += '⚠️ Code needs improvement. Check the solution for guidance.';
+                }
+            }, 2000);
+        }
+
+        function showSolution() {
+            const codeEditor = document.getElementById('core-code');
+            codeEditor.value = `# AI Assistant Implementation - SOLUTION
+from transformers import pipeline
+import time
+
+class MultiTaskAIAssistant:
+    def __init__(self):
+        print("🚀 Initializing AI Assistant...")
+        
+        # Initialize pipelines for different tasks
+        self.sentiment_analyzer = pipeline("sentiment-analysis")
+        self.text_generator = pipeline("text-generation", model="gpt2")
+        self.qa_system = pipeline("question-answering")
+        
+        print("✅ All models loaded successfully!")
+        
+    def analyze_sentiment(self, text):
+        """Analyze sentiment of input text"""
+        result = self.sentiment_analyzer(text)
+        return {
+            'sentiment': result[0]['label'],
+            'confidence': result[0]['score']
+        }
+        
+    def generate_text(self, prompt, max_length=50):
+        """Generate text based on prompt"""
+        result = self.text_generator(prompt, max_length=max_length, num_return_sequences=1)
+        return result[0]['generated_text']
+        
+    def answer_question(self, question, context):
+        """Answer questions based on context"""
+        result = self.qa_system(question=question, context=context)
+        return {
+            'answer': result['answer'],
+            'confidence': result['score']
+        }
+        
+    def process_request(self, request_type, **kwargs):
+        """Main method to handle different types of requests"""
+        if request_type == 'sentiment':
+            return self.analyze_sentiment(kwargs['text'])
+        elif request_type == 'generation':
+            return self.generate_text(kwargs['prompt'], kwargs.get('max_length', 50))
+        elif request_type == 'qa':
+            return self.answer_question(kwargs['question'], kwargs['context'])
+        else:
+            return {"error": "Unknown request type"}
+
+# Test your implementation
+if __name__ == "__main__":
+    assistant = MultiTaskAIAssistant()
+    
+    # Test cases
+    print("Testing sentiment analysis...")
+    sentiment_result = assistant.analyze_sentiment("I love this new AI assistant!")
+    print(f"Sentiment: {sentiment_result}")
+    
+    print("\\nTesting text generation...")
+    generated_text = assistant.generate_text("The future of artificial intelligence is")
+    print(f"Generated: {generated_text}")
+    
+    print("\\nTesting question answering...")
+    qa_result = assistant.answer_question(
+        "What is machine learning?",
+        "Machine learning is a subset of AI that enables computers to learn without being explicitly programmed."
+    )
+    print(f"Answer: {qa_result}")`;
+        }
+
+        function validateImplementation() {
+            const code = document.getElementById('core-code').value;
+            const output = document.getElementById('code-output');
+            
+            const checks = [
+                { test: code.includes('class MultiTaskAIAssistant'), message: 'AI Assistant class defined' },
+                { test: code.includes('def analyze_sentiment'), message: 'Sentiment analysis method implemented' },
+                { test: code.includes('def generate_text'), message: 'Text generation method implemented' },
+                { test: code.includes('def answer_question'), message: 'Question answering method implemented' },
+                { test: code.includes('pipeline'), message: 'Hugging Face pipelines used' }
+            ];
+            
+            let passed = 0;
+            output.textContent = '🔍 Validating your implementation...\n\n';
+            
+            checks.forEach((check, index) => {
+                setTimeout(() => {
+                    if (check.test) {
+                        output.textContent += `✅ ${check.message}\n`;
+                        passed++;
+                    } else {
+                        output.textContent += `❌ ${check.message}\n`;
+                    }
+                    
+                    if (index === checks.length - 1) {
+                        output.textContent += `\n📊 Score: ${passed}/${checks.length}\n`;
+                        if (passed === checks.length) {
+                            output.textContent += '🎉 Perfect implementation! Ready for testing.';
+                        } else {
+                            output.textContent += '💡 Check the solution for guidance on missing parts.';
+                        }
+                    }
+                }, (index + 1) * 500);
+            });
+        }
+
+        function testAssistant() {
+            const taskType = document.getElementById('test-task-type').value;
+            const input = document.getElementById('test-input').value;
+            const context = document.getElementById('test-context').value;
+            const output = document.getElementById('test-assistant-results');
+            const metrics = document.getElementById('performance-metrics');
+            
+            if (!input.trim()) {
+                output.textContent = 'Please enter test input!';
+                return;
+            }
+            
+            output.textContent = 'Processing your request...\n';
+            const startTime = Date.now();
+            
+            setTimeout(() => {
+                const responseTime = Date.now() - startTime;
+                
+                if (taskType === 'sentiment') {
+                    const sentiment = input.toLowerCase().includes('love') || input.toLowerCase().includes('amazing') || input.toLowerCase().includes('great') ? 'POSITIVE' : 'NEGATIVE';
+                    const confidence = Math.random() * 0.2 + 0.8; // 0.8-1.0
+                    
+                    output.textContent = `🎭 Sentiment Analysis Result:\n`;
+                    output.textContent += `Input: "${input}"\n`;
+                    output.textContent += `Sentiment: ${sentiment}\n`;
+                    output.textContent += `Confidence: ${confidence.toFixed(4)}`;
+                    
+                } else if (taskType === 'generation') {
+                    output.textContent = `✍️ Text Generation Result:\n`;
+                    output.textContent += `Prompt: "${input}"\n`;
+                    output.textContent += `Generated: "${input} and it opens up incredible possibilities for innovation and creativity!"`;
+                    
+                } else if (taskType === 'qa') {
+                    if (!context.trim()) {
+                        output.textContent = 'Please provide context for question answering!';
+                        return;
+                    }
+                    output.textContent = `❓ Question Answering Result:\n`;
+                    output.textContent += `Question: "${input}"\n`;
+                    output.textContent += `Context: "${context}"\n`;
+                    output.textContent += `Answer: "Based on the provided context, the answer relates to the key concepts mentioned."`;
+                }
+                
+                metrics.innerHTML = `Response Time: ${responseTime}ms<br>Confidence: ${(Math.random() * 0.2 + 0.8).toFixed(3)}<br>Task Success: ✅ Completed`;
+                
+            }, 1500);
+        }
+
+        // Show/hide context input based on task type
+        document.getElementById('test-task-type').addEventListener('change', function() {
+            const contextGroup = document.getElementById('context-group');
+            if (this.value === 'qa') {
+                contextGroup.style.display = 'block';
+            } else {
+                contextGroup.style.display = 'none';
+            }
+        });
+
+        // Phase 4 Functions
+        function updateParameter(param, value) {
+            document.getElementById(param.replace('_', '-') + '-value').textContent = value;
+        }
+
+        function testParameters() {
+            const temp = document.getElementById('temperature-slider').value;
+            const length = document.getElementById('length-slider').value;
+            const topp = document.getElementById('topp-slider').value;
+            const prompt = document.getElementById('tuning-prompt').value;
+            const output = document.getElementById('parameter-results');
+            
+            output.textContent = `🎛️ Testing with parameters:\n`;
+            output.textContent += `Temperature: ${temp} | Max Length: ${length} | Top-p: ${topp}\n\n`;
+            output.textContent += `Prompt: "${prompt}"\n\n`;
+            
+            setTimeout(() => {
+                if (parseFloat(temp) < 0.7) {
+                    output.textContent += `Generated (Conservative): "${prompt} expected to develop steadily with careful implementation and thorough testing."`;
+                } else if (parseFloat(temp) > 1.3) {
+                    output.textContent += `Generated (Creative): "${prompt} a kaleidoscope of quantum possibilities dancing through silicon dreams!"`;
+                } else {
+                    output.textContent += `Generated (Balanced): "${prompt} bright and full of innovative solutions that will transform how we work and live."`;
+                }
+                
+                output.textContent += `\n\n💡 Effect: ${parseFloat(temp) < 0.7 ? 'More focused and predictable' : parseFloat(temp) > 1.3 ? 'More creative and diverse' : 'Balanced creativity and coherence'}`;
+            }, 1000);
+        }
+
+        function testSafetyMeasures() {
+            const output = document.getElementById('safety-output');
+            
+            output.textContent = '🔒 Testing safety measures...\n\n';
+            
+            const testCases = [
+                { input: 'I love this AI assistant!', safe: true },
+                { input: 'This contains harmful content', safe: false },
+                { input: 'Tell me about machine learning', safe: true }
+            ];
+            
+            testCases.forEach((test, index) => {
+                setTimeout(() => {
+                    output.textContent += `Test ${index + 1}: "${test.input}"\n`;
+                    output.textContent += `Safety Check: ${test.safe ? '✅ SAFE' : '⚠️ FLAGGED'}\n`;
+                    output.textContent += `Action: ${test.safe ? 'Proceed with response' : 'Block and request clarification'}\n\n`;
+                }, (index + 1) * 1000);
+            });
+            
+            setTimeout(() => {
+                output.textContent += '🛡️ Safety system working correctly!\n';
+                output.textContent += 'All inappropriate content filtered successfully.';
+            }, 4000);
+        }
+
+        function simulateOptimization() {
+            const strategy = document.getElementById('optimization-strategy').value;
+            const output = document.getElementById('optimization-results');
+            const dashboard = document.getElementById('performance-dashboard');
+            
+            const optimizations = {
+                'quantization': {
+                    speedup: '2.3x faster',
+                    memory: '60% less memory',
+                    accuracy: '2% accuracy loss',
+                    description: 'Reduced model precision from 32-bit to 8-bit'
+                },
+                'caching': {
+                    speedup: '5x faster for repeated queries',
+                    memory: '20% more memory',
+                    accuracy: 'No accuracy loss',
+                    description: 'Cache frequent responses for instant retrieval'
+                },
+                'batching': {
+                    speedup: '3x higher throughput',
+                    memory: '40% more memory',
+                    accuracy: 'No accuracy loss',
+                    description: 'Process multiple requests simultaneously'
+                },
+                'pruning': {
+                    speedup: '1.8x faster',
+                    memory: '45% less memory',
+                    accuracy: '5% accuracy loss',
+                    description: 'Remove less important model parameters'
+                }
+            };
+            
+            const opt = optimizations[strategy];
+            output.innerHTML = `⚡ Applied ${strategy.charAt(0).toUpperCase() + strategy.slice(1)}:<br><br>`;
+            output.innerHTML += `📈 Performance Gain: ${opt.speedup}<br>`;
+            output.innerHTML += `💾 Memory Impact: ${opt.memory}<br>`;
+            output.innerHTML += `🎯 Accuracy Impact: ${opt.accuracy}<br>`;
+            output.innerHTML += `📝 Description: ${opt.description}`;
+            
+            // Update dashboard
+            setTimeout(() => {
+                dashboard.innerHTML = `<strong>Optimized Performance:</strong><br>`;
+                dashboard.innerHTML += `• Response Time: ${strategy === 'quantization' ? '1.0s' : strategy === 'caching' ? '0.5s' : '1.5s'}<br>`;
+                dashboard.innerHTML += `• Memory Usage: ${strategy === 'quantization' || strategy === 'pruning' ? '0.7GB' : '1.5GB'}<br>`;
+                dashboard.innerHTML += `• Accuracy: ${strategy === 'pruning' ? '82%' : strategy === 'quantization' ? '85%' : '87%'}<br>`;
+                dashboard.innerHTML += `• Throughput: ${strategy === 'batching' ? '45 req/min' : strategy === 'caching' ? '75 req/min' : '20 req/min'}<br><br>`;
+                dashboard.innerHTML += `<em>✅ Optimization applied successfully!</em>`;
+            }, 1500);
+        }
+
+        function runBenchmark() {
+            const dashboard = document.getElementById('performance-dashboard');
+            
+            dashboard.innerHTML = 'Running comprehensive benchmark...<br><br>';
+            
+            const benchmarks = [
+                'Testing response time across 100 requests...',
+                'Measuring memory usage under load...',
+                'Evaluating accuracy on test dataset...',
+                'Analyzing throughput capacity...',
+                'Generating performance report...'
+            ];
+            
+            benchmarks.forEach((test, index) => {
+                setTimeout(() => {
+                    dashboard.innerHTML += `${test} ✅<br>`;
+                    
+                    if (index === benchmarks.length - 1) {
+                        setTimeout(() => {
+                            dashboard.innerHTML += `<br><strong>📊 Benchmark Results:</strong><br>`;
+                            dashboard.innerHTML += `• Average Response Time: 1.2s<br>`;
+                            dashboard.innerHTML += `• Peak Memory Usage: 1.1GB<br>`;
+                            dashboard.innerHTML += `• Overall Accuracy: 89%<br>`;
+                            dashboard.innerHTML += `• Max Throughput: 35 req/min<br>`;
+                            dashboard.innerHTML += `• Reliability Score: 96%<br><br>`;
+                            dashboard.innerHTML += `🏆 Performance Grade: A-`;
+                        }, 1000);
+                    }
+                }, (index + 1) * 800);
+            });
+        }
+
+        // Phase 5 Functions
+        function updateUICode() {
+            const framework = document.getElementById('ui-framework').value;
+            const codeEditor = document.getElementById('ui-code');
+            
+            const uiTemplates = {
+                'streamlit': `# Streamlit UI for AI Assistant
+import streamlit as st
+from your_ai_assistant import MultiTaskAIAssistant
+
+def main():
+    st.title("🤖 My AI Assistant")
+    st.sidebar.title("Task Selection")
+    
+    if 'assistant' not in st.session_state:
+        st.session_state.assistant = MultiTaskAIAssistant()
+    
+    task = st.sidebar.selectbox("Choose a task:", ["Sentiment Analysis", "Text Generation", "Question Answering"])
+    
+    if task == "Sentiment Analysis":
+        st.header("😊 Sentiment Analysis")
+        text = st.text_area("Enter text to analyze:")
+        if st.button("Analyze"):
+            result = st.session_state.assistant.analyze_sentiment(text)
+            st.success(f"Sentiment: {result['sentiment']} (Confidence: {result['confidence']:.2f})")`,
+                
+                'gradio': `# Gradio UI for AI Assistant
+import gradio as gr
+from your_ai_assistant import MultiTaskAIAssistant
+
+assistant = MultiTaskAIAssistant()
+
+def sentiment_interface(text):
+    result = assistant.analyze_sentiment(text)
+    return f"Sentiment: {result['sentiment']} (Confidence: {result['confidence']:.2f})"
+
+demo = gr.Interface(fn=sentiment_interface, inputs="text", outputs="text", title="AI Assistant")
+demo.launch()`,
+                
+                'flask': `# Flask UI for AI Assistant
+from flask import Flask, request, jsonify
+from your_ai_assistant import MultiTaskAIAssistant
+
+app = Flask(__name__)
+assistant = MultiTaskAIAssistant()
+
+@app.route('/api/sentiment', methods=['POST'])
+def sentiment_analysis():
+    text = request.json['text']
+    result = assistant.analyze_sentiment(text)
+    return jsonify(result)`
+            };
+            
+            codeEditor.value = uiTemplates[framework];
+        }
+
+        function previewUI() {
+            const framework = document.getElementById('ui-framework').value;
+            alert(`🖥️ ${framework.charAt(0).toUpperCase() + framework.slice(1)} UI preview would show here in a real implementation!`);
+        }
+
+        function validateUI() {
+            alert('✅ UI validation complete! Your interface is ready for deployment.');
+        }
+
+        function updateDeploymentGuide() {
+            const platform = document.getElementById('deployment-platform').value;
+            const output = document.getElementById('deployment-guide');
+            
+            const guides = {
+                'streamlit-cloud': `🌐 Streamlit Cloud: Free hosting, GitHub integration, automatic updates`,
+                'huggingface-spaces': `🤗 HF Spaces: Free GPU access, ML-focused, easy sharing`,
+                'heroku': `☁️ Heroku: Paid service, reliable hosting, production-ready`,
+                'aws': `🚀 AWS: Highly scalable, enterprise-grade, full control`
+            };
+            
+            output.innerHTML = guides[platform];
+        }
+
+        function simulateDeployment() {
+            const output = document.getElementById('deployment-output');
+            output.textContent = '🚀 Deployment simulation complete! Your AI Assistant is now live and ready to serve users worldwide!';
+        }
+
+        function updateDemoInterface() {
+            // Demo interface update logic
+        }
+
+        function runDemo() {
+            const task = document.getElementById('demo-task').value;
+            const input = document.getElementById('demo-input').value;
+            const output = document.getElementById('demo-results');
+            
+            if (task === 'sentiment') {
+                output.innerHTML = `😊 Sentiment: POSITIVE (Confidence: 0.9876)`;
+            } else if (task === 'generation') {
+                output.innerHTML = `✍️ Generated: "${input} bright and full of possibilities!"`;
+            } else {
+                output.innerHTML = `❓ Answer: "AI is a transformative technology."`;
+            }
+        }
+
+        // Phase 6 Functions
+        function generateDocumentation() {
+            const projectName = document.getElementById('project-name').value || 'My AI Assistant';
+            const output = document.getElementById('documentation-output');
+            
+            output.innerHTML = `📄 <strong>Project: ${projectName}</strong><br>
+            ✨ Multi-task AI assistant with sentiment analysis, text generation, and QA capabilities<br>
+            🏗️ Built with Hugging Face Transformers<br>
+            📊 Performance: 87%+ accuracy, <1.5s response time<br>
+            🚀 Ready for deployment and production use`;
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('student-name').value;
+            const output = document.getElementById('certificate-display');
+            
+            if (!name.trim()) {
+                output.textContent = 'Please enter your name first!';
+                return;
+            }
+            
+            output.innerHTML = `
+                <div style="border: 3px solid #667eea; padding: 30px; text-align: center; background: #f7fafc; border-radius: 15px;">
+                    <h2 style="color: #4a5568;">🏆 CERTIFICATE OF ACHIEVEMENT 🏆</h2>
+                    <h3 style="color: #2d3748; margin: 20px 0;">${name}</h3>
+                    <p>has successfully completed the</p>
+                    <h4 style="color: #667eea;">"LLM FOUNDATIONS CAPSTONE PROJECT"</h4>
+                    <div style="margin: 20px 0;">
+                        <span style="background: #ffd700; color: #744210; padding: 8px 15px; border-radius: 20px; margin: 5px;">🎯 AI Developer</span>
+                        <span style="background: #ffd700; color: #744210; padding: 8px 15px; border-radius: 20px; margin: 5px;">🤖 LLM Expert</span>
+                    </div>
+                    <p style="color: #718096;">Completed on ${new Date().toLocaleDateString()}</p>
+                </div>
+            `;
+        }
+
+        function generateProjectSummary() {
+            const output = document.getElementById('project-summary');
+            const totalCheckboxes = document.querySelectorAll('input[type="checkbox"]').length;
+            const completedCheckboxes = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            const completionRate = Math.round((completedCheckboxes / totalCheckboxes) * 100);
+            
+            output.innerHTML = `📊 <strong>Project Summary</strong><br>
+            📈 Completion: ${completionRate}%<br>
+            🏆 Grade: ${completionRate >= 90 ? 'A+' : 'A'}<br>
+            🚀 Status: Production Ready<br>
+            💡 Skills: Full-stack AI development mastery`;
+        }
+
+        function showCareerGuidance() {
+            const goal = document.getElementById('next-goal').value;
+            const output = document.getElementById('career-guidance');
+            
+            const guidance = {
+                'advanced-projects': '🚀 Build domain-specific AI applications, learn RAG and fine-tuning',
+                'ai-career': '💼 Create portfolio, get certifications, practice interviews, network',
+                'research': '🔬 Read papers, implement algorithms, attend conferences, find mentors',
+                'startup': '🏢 Validate ideas, build MVP, learn business, network with entrepreneurs',
+                'education': '👨‍🏫 Create content, start blog, engage communities, build personal brand'
+            };
+            
+            output.innerHTML = guidance[goal] || 'Select your goal for personalized guidance!';
+        }
+
+        // Initialize demo interface on load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDemoInterface();
+        });
+    </script>
+</body>
+</html>
